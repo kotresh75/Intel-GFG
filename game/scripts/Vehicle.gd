@@ -176,7 +176,7 @@ func _physics_process(delta: float) -> void:
 		for i in range(get_slide_collision_count()):
 			var col := get_slide_collision(i)
 			var collider := col.get_collider()
-			if collider and collider.is_in_group("rogue_bot") and collider.has_method("take_damage"):
+			if collider and collider.is_in_group("squad_unit") and collider.has_method("take_damage"):
 				collider.take_damage(65.0)
 				ram_cooldown = 0.35
 				break

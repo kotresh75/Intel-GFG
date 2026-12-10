@@ -47,7 +47,7 @@ func _on_body_entered(body: Node) -> void:
 		elif body is StaticBody3D:
 			queue_free()
 	else:
-		if body.is_in_group("rogue_bot") and body.has_method("take_damage"):
+		if body.is_in_group("squad_unit") and body.has_method("take_damage"):
 			body.take_damage(damage)
 			queue_free()
 		elif body is StaticBody3D:

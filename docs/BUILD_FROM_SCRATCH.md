@@ -85,10 +85,11 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
 | `Player.gd` | `PlayerHero` | Multi-character controller supporting `sophia` (`hero.glb`), `eve` (`eve.glb` + matching Mixamo mocap `eve_idle.glb`, `eve_walk.glb`, `eve_run.glb`, `atlas_jump.glb`), and `bot` (`robot.glb`) via `cycle_character()`/`set_character()`, over-the-shoulder `SpringArm3D` 3rd-person camera, jump, energy pulse, and `Q` wave. |
 | `EMPProjectile.gd` | `EMPProjectile` | `Area3D` energy bolt fired by the hero. |
 | `Vehicle.gd` | `CyberVehicle` | `CharacterBody3D` sunlit Eco-Cruiser with nitro boost and steering. |
-| `EnergyRing.gd` | `EnergyRing` | `Area3D` golden solar energy ring that charges the clean energy grid when collected. |
+| `EnergyRing.gd` | `EnergyRing` | `Area3D` golden solar energy ring that restores +25 Vitality and +200 Score when collected. |
+| `SquadUnit.gd` | `SquadUnit` | `CharacterBody3D` tactical squad unit with overhead `Label3D` role badge (`SCRIPTED`, `INTERCEPT`, `FLANK`, `GUARD`, `SWARM`) driven by OpenVINO weights. |
 | `OpenVINOClient.gd` | `OpenVINOClient` | `WebSocketPeer` client connecting to `ws://127.0.0.1:8000/infer` with auto-reconnect. |
-| `HUD.gd` | `CyberHUD` | Light frosted-glass `CanvasLayer` UI showing Hero/Vehicle stats, Clean Grid counters, Controls, and live **Intel OpenVINO Telemetry**. |
-| `GameManager.gd` | `GameManager` | Sets up `ProceduralSkyMaterial` + warm sun, instantiates world & entities, manages 0.25s OpenVINO telemetry ticks, and adapts Solar Ring placement to playstyle. |
+| `HUD.gd` | `CyberHUD` | Light frosted-glass `CanvasLayer` UI with Hero/Vehicle stats, Wave/Score counters, bottom-right **Live AI Radar**, Pause/Game Over overlays, and **Intel OpenVINO Telemetry**. |
+| `GameManager.gd` | `GameManager` | Sets up `ProceduralSkyMaterial` + warm sun, wave spawning, 0.25s OpenVINO telemetry ticks, squad role assignment, `Tab` AI toggle, and Game Over handling. |
 
 ### 3.4 Main Scene (`game/scenes/Main.tscn`)
 A single `Node3D` root named `Main` with `res://scripts/GameManager.gd` attached. Everything else (lighting, world environment, city geometry, hero, vehicle, beacons, bots, HUD) is instantiated cleanly by `GameManager.gd` on `_ready()`.

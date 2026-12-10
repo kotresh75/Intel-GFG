@@ -1,8 +1,8 @@
 # Guardian Protocol
 
-**Game for Good 2026 (CMRIT × Intel) — Track 2: AI Remake (Reinvent a Classic in 3D)**
+**EchoStrike 3D (Guardian Protocol) — Game for Good 2026 (CMRIT × Intel) — Track 2: AI Remake (Doom × Quake in 3D)**
 
-**Guardian Protocol** is a bright, sunlit 3D open-world exploration and mobility game built in **Godot 4.3 (GDScript)** paired with an offline **Intel OpenVINO** FastAPI + WebSocket AI server (`ws://127.0.0.1:8000/infer`). Switch seamlessly between on-foot hero movement (run, jump & energy pulse) and a sleek Eco-Cruiser vehicle across a natural green park-city with zero NPCs, collecting golden Solar Energy Rings while OpenVINO adapts ring placement and challenges to your playstyle in real time.
+**EchoStrike 3D** is a sunlit 3D open-world action & tactical arena remake built in **Godot 4.3 (GDScript)** paired with an offline **Intel OpenVINO** FastAPI + WebSocket AI server (`ws://127.0.0.1:8000/infer`). Switch between 3 rigged characters (`Sophia`, `Eve`, `Echo-Bot`) and a drivable Eco-Cruiser while battling **OpenVINO-coordinated AI Squad Units** (`INTERCEPT`, `FLANK`, `GUARD`, `SWARM`) with overhead 3D role badges and a live AI Radar.
 
 ---
 
@@ -34,11 +34,12 @@ intel/
 │       ├── CityBuilder.gd                 # Procedural sunlit eco-city, trees, parks & roads
 │       ├── Player.gd                      # Rigged 3D human hero, skeletal anims & jump
 │       ├── Vehicle.gd                     # Eco-Cruiser driving & boost
-│       ├── EnergyRing.gd                  # Collectible golden solar energy rings
-│       ├── EMPProjectile.gd               # Player energy projectiles
+│       ├── EnergyRing.gd                  # Collectible solar energy rings (+HP, +Score)
+│       ├── SquadUnit.gd                   # OpenVINO AI squad units with 3D role badges
+│       ├── EMPProjectile.gd               # Player & squad energy projectiles
 │       ├── OpenVINOClient.gd              # Godot WebSocketPeer client -> 127.0.0.1:8000
-│       ├── HUD.gd                         # Light frosted-glass HUD + OpenVINO telemetry
-│       └── GameManager.gd                 # Core loop, sky/sun, adaptive ring placement
+│       ├── HUD.gd                         # Light HUD, live AI Radar & OpenVINO telemetry
+│       └── GameManager.gd                 # Wave loop, combat, Game Over & AI toggle
 ├── docs/
 │   ├── BUILD_FROM_SCRATCH.md              # Step-by-step guide to rebuild from zero
 │   └── PLANS.md                           # Upcoming targets, milestones & hackathon roadmap
