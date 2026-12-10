@@ -64,6 +64,8 @@ var current_anim := ""
 var current_char_id := "sophia"
 var base_scale := 1.05
 var was_on_floor := true
+var muzzle_flash: MeshInstance3D
+var muzzle_timer := 0.0
 
 
 func _ready() -> void:
@@ -86,7 +88,38 @@ func _build_collision() -> void:
 func _build_visuals() -> void:
 	visual_root = Node3D.new()
 	add_child(visual_root)
+	_build_blaster()
 	set_character(current_char_id)
+
+
+func _build_blaster() -> void:
+	var gun_mat := StandardMaterial3D.new()
+	gun_mat.albedo_color = Color(0.24, 0.28, 0.34)
+	gun_mat.metallic = 0.65
+	gun_mat.roughness = 0.25
+
+	var gun := MeshInstance3D.new()
+	var g_box := BoxMesh.new()
+	g_box.size = Vector3(0.14, 0.16, 0.56)
+	gun.mesh = g_box
+	gun.material_override = gun_mat
+	gun.position = Vector3(0.38, 1.15, -0.38)
+	visual_root.add_child(gun)
+
+	muzzle_flash = MeshInstance3D.new()
+	var f_sph := SphereMesh.new()
+	f_sph.radius = 0.14
+	f_sph.height = 0.28
+	muzzle_flash.mesh = f_sph
+	var f_mat := StandardMaterial3D.new()
+	f_mat.albedo_color = Color(0.2, 0.95, 0.85)
+	f_mat.emission_enabled = true
+	f_mat.emission = Color(0.2, 0.95, 0.85)
+	f_mat.emission_energy_multiplier = 3.5
+	muzzle_flash.material_override = f_mat
+	muzzle_flash.position = Vector3(0.38, 1.15, -0.72)
+	muzzle_flash.visible = false
+	visual_root.add_child(muzzle_flash)
 
 
 func cycle_character() -> String:
@@ -273,6 +306,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	fire_cooldown = max(0.0, fire_cooldown - delta)
 	pulse_cooldown = max(0.0, pulse_cooldown - delta)
+	muzzle_timer = max(0.0, muzzle_timer - delta)
+	if muzzle_flash:
+		muzzle_flash.visible = muzzle_timer > 0.0
 	shots_fired_recent = max(0.0, shots_fired_recent - delta * 0.8)
 	air_time_recent = max(0.0, air_time_recent - delta * 0.5)
 
@@ -368,6 +404,7 @@ func _physics_process(delta: float) -> void:
 
 func _fire_emp() -> void:
 	fire_cooldown = 0.22
+	muzzle_timer = 0.06
 	shots_fired_recent = min(5.0, shots_fired_recent + 1.0)
 	var proj := EMPProjectile.new()
 	var aim_dir := -camera.global_transform.basis.z.normalized()

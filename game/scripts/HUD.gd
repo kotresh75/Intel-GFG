@@ -18,6 +18,18 @@ var pause_backdrop: ColorRect
 var pause_panel: PanelContainer
 var game_over_panel: PanelContainer
 var radar: RadarView
+var crosshair: CrosshairView
+
+
+class CrosshairView extends Control:
+	func _draw() -> void:
+		var c := size * 0.5
+		var col := Color(0.08, 0.52, 0.44, 0.92)
+		draw_line(c + Vector2(-10, 0), c + Vector2(-3, 0), col, 2.2)
+		draw_line(c + Vector2(3, 0), c + Vector2(10, 0), col, 2.2)
+		draw_line(c + Vector2(0, -10), c + Vector2(0, -3), col, 2.2)
+		draw_line(c + Vector2(0, 3), c + Vector2(0, 10), col, 2.2)
+		draw_circle(c, 2.0, Color(0.95, 0.72, 0.12))
 
 const TEXT_DARK := Color(0.10, 0.16, 0.20)
 const ACCENT_TEAL := Color(0.08, 0.50, 0.42)
@@ -129,6 +141,19 @@ func _build_ui() -> void:
 	radar.offset_right = -16
 	radar.offset_bottom = -16
 	add_child(radar)
+
+	# Center Doom/Quake Crosshair
+	crosshair = CrosshairView.new()
+	crosshair.anchor_left = 0.5
+	crosshair.anchor_top = 0.5
+	crosshair.anchor_right = 0.5
+	crosshair.anchor_bottom = 0.5
+	crosshair.offset_left = -16
+	crosshair.offset_top = -16
+	crosshair.offset_right = 16
+	crosshair.offset_bottom = 16
+	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(crosshair)
 
 	banner_label = Label.new()
 	banner_label.anchor_left = 0.5

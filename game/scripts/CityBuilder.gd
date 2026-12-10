@@ -1,140 +1,143 @@
 extends Node3D
 class_name CityBuilder
 
-const WORLD_HALF := 110.0
-const BLOCK_STEP := 28.0
+const ARENA_HALF := 95.0
 
 var ring_points: Array[Vector3] = []
 
 
 func build_city() -> void:
-	_create_ground_and_paths()
-	_create_blocks_and_trees()
-	_create_perimeter_fence()
+	_create_arena_floor()
+	_create_fortress_platforms_and_ramps()
+	_create_tactical_pillars()
+	_create_jump_pads()
+	_create_arena_walls()
 
 
-func _make_mat(albedo: Color, roughness: float = 0.75, metallic: float = 0.0) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = albedo
-	mat.roughness = roughness
-	mat.metallic = metallic
-	return mat
-
-
-func _add_box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, with_collision: bool = true) -> MeshInstance3D:
+func _add_box(pos: Vector3, size: Vector3, mat: Material, with_collision: bool = true, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var mesh_inst := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
 	mesh_inst.mesh = box
 	mesh_inst.material_override = mat
 	mesh_inst.position = pos
-	parent.add_child(mesh_inst)
+	mesh_inst.rotation_degrees = rot_deg
+	add_child(mesh_inst)
 
 	if with_collision:
 		var body := StaticBody3D.new()
 		body.position = pos
+		body.rotation_degrees = rot_deg
 		var col := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
 		shape.size = size
 		col.shape = shape
 		body.add_child(col)
-		parent.add_child(body)
+		add_child(body)
 	return mesh_inst
 
 
-func _add_tree(pos: Vector3, trunk_mat: Material, leaf_mat: Material, scale_f: float = 1.0) -> void:
-	var trunk := MeshInstance3D.new()
-	var t_cyl := CylinderMesh.new()
-	t_cyl.top_radius = 0.22 * scale_f
-	t_cyl.bottom_radius = 0.36 * scale_f
-	t_cyl.height = 2.8 * scale_f
-	trunk.mesh = t_cyl
-	trunk.material_override = trunk_mat
-	trunk.position = pos + Vector3(0.0, 1.4 * scale_f, 0.0)
-	add_child(trunk)
-
-	for offset_y in [3.2, 4.3]:
-		var canopy := MeshInstance3D.new()
-		var c_sphere := SphereMesh.new()
-		var rad := (1.9 if offset_y < 3.8 else 1.35) * scale_f
-		c_sphere.radius = rad
-		c_sphere.height = rad * 1.7
-		canopy.mesh = c_sphere
-		canopy.material_override = leaf_mat
-		canopy.position = pos + Vector3(0.0, offset_y * scale_f, 0.0)
-		add_child(canopy)
-
-
-func _create_ground_and_paths() -> void:
-	var grass_mat := TextureUtils.make_noise_material(
-		Color(0.30, 0.60, 0.28),
-		Color(0.46, 0.74, 0.36),
-		0.12,
-		0.09,
-		0.92
+func _create_arena_floor() -> void:
+	var stone_floor := TextureUtils.make_noise_material(
+		Color(0.68, 0.66, 0.60),
+		Color(0.80, 0.78, 0.72),
+		0.16,
+		0.1,
+		0.86
 	)
-	_add_box(self, Vector3(0.0, -0.5, 0.0), Vector3(WORLD_HALF * 2.2, 1.0, WORLD_HALF * 2.2), grass_mat, true)
+	_add_box(Vector3(0.0, -0.5, 0.0), Vector3(ARENA_HALF * 2.1, 1.0, ARENA_HALF * 2.1), stone_floor, true)
 
-	var road_mat := TextureUtils.make_noise_material(
-		Color(0.78, 0.76, 0.70),
-		Color(0.89, 0.87, 0.81),
-		0.25,
-		0.14,
-		0.84
-	)
-	for i in range(-3, 4):
-		var offset := float(i) * BLOCK_STEP
-		_add_box(self, Vector3(offset, 0.02, 0.0), Vector3(6.5, 0.04, WORLD_HALF * 1.95), road_mat, false)
-		_add_box(self, Vector3(0.0, 0.02, offset), Vector3(WORLD_HALF * 1.95, 0.04, 6.5), road_mat, false)
+	# Central Quake-style sunken/marked battle ring
+	var steel_mat := TextureUtils.make_noise_material(Color(0.38, 0.42, 0.46), Color(0.50, 0.54, 0.58), 0.25, 0.14, 0.55, 0.25)
+	_add_box(Vector3(0.0, 0.04, 0.0), Vector3(26.0, 0.08, 26.0), steel_mat, true)
+	ring_points.append(Vector3(0.0, 2.0, 0.0))
 
 
-func _create_blocks_and_trees() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 2026
+func _create_fortress_platforms_and_ramps() -> void:
+	var stone_mat := TextureUtils.make_noise_material(Color(0.74, 0.70, 0.62), Color(0.86, 0.82, 0.74), 0.2, 0.1, 0.78)
+	var trim_mat := TextureUtils.make_noise_material(Color(0.28, 0.34, 0.38), Color(0.38, 0.44, 0.48), 0.3, 0.14, 0.5, 0.3)
 
-	var facade_mats := [
-		TextureUtils.make_facade_material(Color(0.94, 0.92, 0.87), Color(0.54, 0.78, 0.90)),
-		TextureUtils.make_facade_material(Color(0.88, 0.83, 0.74), Color(0.48, 0.74, 0.86)),
-		TextureUtils.make_facade_material(Color(0.84, 0.89, 0.86), Color(0.50, 0.78, 0.84)),
+	# 4 elevated corner fortresses with walkable ramps
+	var corners: Array[Vector3] = [
+		Vector3(-42.0, 0.0, -42.0),
+		Vector3(42.0, 0.0, -42.0),
+		Vector3(-42.0, 0.0, 42.0),
+		Vector3(42.0, 0.0, 42.0),
 	]
-	var roof_mat := TextureUtils.make_noise_material(Color(0.26, 0.56, 0.34), Color(0.36, 0.68, 0.40), 0.2, 0.1, 0.8)
-	var plaza_mat := TextureUtils.make_noise_material(Color(0.86, 0.84, 0.78), Color(0.94, 0.92, 0.87), 0.3, 0.12, 0.78)
-	var trunk_mat := TextureUtils.make_noise_material(Color(0.38, 0.24, 0.14), Color(0.52, 0.35, 0.22), 0.4, 0.15, 0.92)
-	var leaf_mat := TextureUtils.make_noise_material(Color(0.18, 0.48, 0.22), Color(0.34, 0.66, 0.28), 0.3, 0.12, 0.85)
+	for c in corners:
+		# Upper platform (height 4.5m)
+		_add_box(c + Vector3(0.0, 2.25, 0.0), Vector3(22.0, 4.5, 22.0), stone_mat, true)
+		_add_box(c + Vector3(0.0, 4.55, 0.0), Vector3(22.4, 0.25, 22.4), trim_mat, false)
+		ring_points.append(c + Vector3(0.0, 6.2, 0.0))
 
-	for gx in range(-3, 3):
-		for gz in range(-3, 3):
-			var cx := (float(gx) + 0.5) * BLOCK_STEP
-			var cz := (float(gz) + 0.5) * BLOCK_STEP
+		# Ramp facing inward toward center
+		var inward_dir := (-c).normalized()
+		var ramp_pos := c + inward_dir * 16.5 + Vector3(0.0, 2.1, 0.0)
+		var yaw_deg := rad_to_deg(atan2(inward_dir.x, inward_dir.z))
+		_add_box(ramp_pos, Vector3(6.5, 0.6, 14.0), trim_mat, true, Vector3(19.0, yaw_deg, 0.0))
 
-			if abs(cx) < 20.0 and abs(cz) < 20.0:
-				_add_box(self, Vector3(cx, 0.06, cz), Vector3(16.0, 0.12, 16.0), plaza_mat, true)
-				ring_points.append(Vector3(cx, 1.8, cz))
-				continue
-
-			if (gx + gz) % 3 == 0:
-				_add_box(self, Vector3(cx, 0.05, cz), Vector3(14.0, 0.1, 14.0), plaza_mat, true)
-				ring_points.append(Vector3(cx, 2.2, cz))
-				_add_tree(Vector3(cx - 7.5, 0.0, cz - 7.5), trunk_mat, leaf_mat, 1.15)
-				_add_tree(Vector3(cx + 7.5, 0.0, cz + 7.5), trunk_mat, leaf_mat, 1.05)
-				_add_tree(Vector3(cx - 7.5, 0.0, cz + 7.5), trunk_mat, leaf_mat, 0.95)
-				continue
-
-			var h := rng.randf_range(9.0, 24.0)
-			var w := rng.randf_range(10.5, 14.0)
-			var d := rng.randf_range(10.5, 14.0)
-			var bldg_mat: Material = facade_mats[abs(gx + gz) % facade_mats.size()]
-			_add_box(self, Vector3(cx, h * 0.5, cz), Vector3(w, h, d), bldg_mat, true)
-
-			_add_box(self, Vector3(cx, h + 0.2, cz), Vector3(w - 0.6, 0.4, d - 0.6), roof_mat, false)
-			_add_tree(Vector3(cx + w * 0.5 + 2.5, 0.0, cz), trunk_mat, leaf_mat, 0.95)
-			ring_points.append(Vector3(cx, h + 2.5, cz))
+	# Two high sniper/parkour bridges
+	_add_box(Vector3(0.0, 4.2, -42.0), Vector3(62.0, 0.7, 7.0), trim_mat, true)
+	_add_box(Vector3(0.0, 4.2, 42.0), Vector3(62.0, 0.7, 7.0), trim_mat, true)
+	ring_points.append(Vector3(0.0, 6.2, -42.0))
+	ring_points.append(Vector3(0.0, 6.2, 42.0))
 
 
-func _create_perimeter_fence() -> void:
-	var stone_mat := TextureUtils.make_noise_material(Color(0.70, 0.68, 0.62), Color(0.82, 0.80, 0.74), 0.25, 0.12, 0.85)
-	var half := WORLD_HALF
-	_add_box(self, Vector3(0.0, 2.0, -half), Vector3(half * 2.0, 4.0, 1.5), stone_mat, true)
-	_add_box(self, Vector3(0.0, 2.0, half), Vector3(half * 2.0, 4.0, 1.5), stone_mat, true)
-	_add_box(self, Vector3(-half, 2.0, 0.0), Vector3(1.5, 4.0, half * 2.0), stone_mat, true)
-	_add_box(self, Vector3(half, 2.0, 0.0), Vector3(1.5, 4.0, half * 2.0), stone_mat, true)
+func _create_tactical_pillars() -> void:
+	var pillar_mat := TextureUtils.make_facade_material(Color(0.76, 0.74, 0.68), Color(0.24, 0.30, 0.34))
+	var positions := [
+		Vector3(-20.0, 4.0, 0.0), Vector3(20.0, 4.0, 0.0),
+		Vector3(0.0, 4.0, -20.0), Vector3(0.0, 4.0, 20.0),
+		Vector3(-64.0, 5.0, 0.0), Vector3(64.0, 5.0, 0.0),
+		Vector3(0.0, 5.0, -64.0), Vector3(0.0, 5.0, 64.0),
+	]
+	for p in positions:
+		_add_box(p, Vector3(4.5, p.y * 2.0, 4.5), pillar_mat, true)
+		ring_points.append(Vector3(p.x + 6.0, 2.0, p.z + 6.0))
+
+
+func _create_jump_pads() -> void:
+	var pad_mat := StandardMaterial3D.new()
+	pad_mat.albedo_color = Color(0.16, 0.84, 0.52)
+	pad_mat.emission_enabled = true
+	pad_mat.emission = Color(0.16, 0.84, 0.52)
+	pad_mat.emission_energy_multiplier = 2.0
+
+	var pad_positions := [
+		Vector3(-24.0, 0.15, -24.0),
+		Vector3(24.0, 0.15, -24.0),
+		Vector3(-24.0, 0.15, 24.0),
+		Vector3(24.0, 0.15, 24.0),
+	]
+	for pp in pad_positions:
+		var mesh := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 2.2
+		cyl.bottom_radius = 2.5
+		cyl.height = 0.3
+		mesh.mesh = cyl
+		mesh.material_override = pad_mat
+		mesh.position = pp
+		add_child(mesh)
+
+		var area := Area3D.new()
+		area.position = pp + Vector3(0.0, 0.6, 0.0)
+		var col := CollisionShape3D.new()
+		var sph := SphereShape3D.new()
+		sph.radius = 2.3
+		col.shape = sph
+		area.add_child(col)
+		area.body_entered.connect(func(body: Node) -> void:
+			if body is CharacterBody3D:
+				body.velocity.y = 18.5
+		)
+		add_child(area)
+
+
+func _create_arena_walls() -> void:
+	var wall_mat := TextureUtils.make_facade_material(Color(0.56, 0.58, 0.60), Color(0.28, 0.34, 0.38))
+	var half := ARENA_HALF
+	_add_box(Vector3(0.0, 6.0, -half), Vector3(half * 2.0, 12.0, 2.5), wall_mat, true)
+	_add_box(Vector3(0.0, 6.0, half), Vector3(half * 2.0, 12.0, 2.5), wall_mat, true)
+	_add_box(Vector3(-half, 6.0, 0.0), Vector3(2.5, 12.0, half * 2.0), wall_mat, true)
+	_add_box(Vector3(half, 6.0, 0.0), Vector3(2.5, 12.0, half * 2.0), wall_mat, true)

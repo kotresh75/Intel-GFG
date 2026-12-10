@@ -31,7 +31,7 @@ intel/
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
 │       ├── TextureUtils.gd                # Procedural FastNoiseLite PBR & facade textures
-│       ├── CityBuilder.gd                 # Procedural sunlit eco-city, trees, parks & roads
+│       ├── CityBuilder.gd                 # Quake/Doom multi-level arena, ramps & jump pads
 │       ├── Player.gd                      # Rigged 3D human hero, skeletal anims & jump
 │       ├── Vehicle.gd                     # Eco-Cruiser driving & boost
 │       ├── EnergyRing.gd                  # Collectible solar energy rings (+HP, +Score)

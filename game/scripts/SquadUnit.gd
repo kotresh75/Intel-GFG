@@ -38,37 +38,92 @@ func _build_collision() -> void:
 
 func _build_visuals() -> void:
 	var hull_mat := StandardMaterial3D.new()
-	hull_mat.albedo_color = Color(0.24, 0.28, 0.34)
-	hull_mat.roughness = 0.35
-	hull_mat.metallic = 0.45
+	hull_mat.albedo_color = Color(0.22, 0.25, 0.30)
+	hull_mat.roughness = 0.32
+	hull_mat.metallic = 0.55
+
+	var armor_mat := StandardMaterial3D.new()
+	armor_mat.albedo_color = Color(0.36, 0.40, 0.46)
+	armor_mat.roughness = 0.28
+	armor_mat.metallic = 0.65
 
 	core_mat = StandardMaterial3D.new()
 	core_mat.albedo_color = Color(0.95, 0.35, 0.2)
 	core_mat.emission_enabled = true
 	core_mat.emission = Color(0.95, 0.35, 0.2)
-	core_mat.emission_energy_multiplier = 1.8
+	core_mat.emission_energy_multiplier = 2.0
 
-	var body := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.5
-	cap.height = 1.65
-	body.mesh = cap
-	body.material_override = hull_mat
-	body.position = Vector3(0.0, 0.95, 0.0)
-	add_child(body)
+	# Armored Mech Torso
+	var torso := MeshInstance3D.new()
+	var t_box := BoxMesh.new()
+	t_box.size = Vector3(0.95, 0.95, 0.65)
+	torso.mesh = t_box
+	torso.material_override = hull_mat
+	torso.position = Vector3(0.0, 1.25, 0.0)
+	add_child(torso)
+
+	# Chest Reactor Core
+	var core := MeshInstance3D.new()
+	var c_sph := SphereMesh.new()
+	c_sph.radius = 0.22
+	c_sph.height = 0.44
+	core.mesh = c_sph
+	core.material_override = core_mat
+	core.position = Vector3(0.0, 1.25, -0.32)
+	add_child(core)
+
+	# Shoulder Pauldrons & Twin Cannons
+	for sx in [-0.66, 0.66]:
+		var pauldron := MeshInstance3D.new()
+		var p_box := BoxMesh.new()
+		p_box.size = Vector3(0.42, 0.42, 0.56)
+		pauldron.mesh = p_box
+		pauldron.material_override = armor_mat
+		pauldron.position = Vector3(sx, 1.58, 0.0)
+		add_child(pauldron)
+
+		var cannon := MeshInstance3D.new()
+		var can_cyl := CylinderMesh.new()
+		can_cyl.top_radius = 0.1
+		can_cyl.bottom_radius = 0.12
+		can_cyl.height = 0.65
+		cannon.mesh = can_cyl
+		cannon.material_override = hull_mat
+		cannon.rotation.x = PI * 0.5
+		cannon.position = Vector3(sx, 1.58, -0.36)
+		add_child(cannon)
+
+	# Heavy Legs
+	for lx in [-0.28, 0.28]:
+		var leg := MeshInstance3D.new()
+		var l_box := BoxMesh.new()
+		l_box.size = Vector3(0.32, 0.78, 0.36)
+		leg.mesh = l_box
+		leg.material_override = armor_mat
+		leg.position = Vector3(lx, 0.39, 0.0)
+		add_child(leg)
+
+	# Helmet + Glowing Visor
+	var head := MeshInstance3D.new()
+	var h_box := BoxMesh.new()
+	h_box.size = Vector3(0.48, 0.42, 0.48)
+	head.mesh = h_box
+	head.material_override = armor_mat
+	head.position = Vector3(0.0, 1.92, 0.0)
+	add_child(head)
 
 	var visor := MeshInstance3D.new()
 	var v_box := BoxMesh.new()
-	v_box.size = Vector3(0.75, 0.24, 0.22)
+	v_box.size = Vector3(0.42, 0.16, 0.12)
 	visor.mesh = v_box
 	visor.material_override = core_mat
-	visor.position = Vector3(0.0, 1.42, -0.44)
+	visor.position = Vector3(0.0, 1.92, -0.24)
 	add_child(visor)
 
 	role_label = Label3D.new()
-	role_label.position = Vector3(0.0, 2.35, 0.0)
+	role_label.position = Vector3(0.0, 2.55, 0.0)
 	role_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	role_label.font_size = 36
+	role_label.font_size = 38
 	role_label.outline_size = 6
 	role_label.text = "SCRIPTED"
 	add_child(role_label)
