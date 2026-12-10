@@ -1,12 +1,17 @@
 extends CanvasLayer
 class_name CyberHUD
 
+signal resume_requested
+signal reset_pos_requested
+signal restart_requested
+
 var stats_label: Label
 var mission_label: Label
 var ai_label: Label
 var directive_label: Label
 var controls_label: Label
 var banner_label: Label
+var pause_panel: PanelContainer
 
 const TEXT_DARK := Color(0.10, 0.16, 0.20)
 const ACCENT_TEAL := Color(0.08, 0.50, 0.42)
@@ -68,11 +73,43 @@ func _build_ui() -> void:
 	directive_label.text = "WORLD AI: STANDING BY"
 	vbox.add_child(directive_label)
 
-	var bot_panel := _make_panel(0.0, 1.0, 0.0, 1.0, 16, -96, 575, -16)
+	var bot_panel := _make_panel(0.0, 1.0, 0.0, 1.0, 16, -110, 680, -16)
 	controls_label = Label.new()
 	controls_label.modulate = TEXT_DARK
-	controls_label.text = "WASD: Move/Drive | Space: Jump/Jetpack | Shift: Boost | LMB: Pulse | RMB: Mouse Look\nE: Enter/Exit Eco-Cruiser | Q: Energy Wave | Tab: Toggle OpenVINO Adaptive World"
+	controls_label.text = "WASD: Move/Drive | Space: Jump/Jetpack | Shift: Boost | LMB: Pulse | RMB: Mouse Look\nE: Eco-Cruiser | Q: Energy Wave | C: Center Camera | R: Reset Pos | F5: Restart | Esc: Pause | Tab: AI"
 	bot_panel.add_child(controls_label)
+
+	# Pause overlay
+	pause_panel = _make_panel(0.5, 0.5, 0.5, 0.5, -160, -115, 160, 115)
+	pause_panel.visible = false
+	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	var p_box := VBoxContainer.new()
+	p_box.add_theme_constant_override("separation", 10)
+	pause_panel.add_child(p_box)
+
+	var p_title := Label.new()
+	p_title.modulate = TEXT_DARK
+	p_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p_title.text = "PAUSED"
+	p_box.add_child(p_title)
+
+	for btn_cfg in [
+		["Resume (Esc)", "resume"],
+		["Reset Position (R)", "reset"],
+		["Restart World (F5)", "restart"],
+	]:
+		var btn := Button.new()
+		btn.text = btn_cfg[0]
+		var action_name: String = btn_cfg[1]
+		btn.pressed.connect(func() -> void:
+			if action_name == "resume":
+				resume_requested.emit()
+			elif action_name == "reset":
+				reset_pos_requested.emit()
+			elif action_name == "restart":
+				restart_requested.emit()
+		)
+		p_box.add_child(btn)
 
 	banner_label = Label.new()
 	banner_label.anchor_left = 0.5
@@ -133,3 +170,7 @@ func update_ai_telemetry(ai_enabled: bool, connected: bool, data: Dictionary) ->
 
 func show_banner(msg: String) -> void:
 	banner_label.text = msg
+
+
+func set_paused(is_paused: bool) -> void:
+	pause_panel.visible = is_paused

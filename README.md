@@ -51,6 +51,10 @@ intel/
 | `Right Mouse` | Toggle Mouse-Look Camera Capture |
 | `E` | Enter / Exit Eco-Cruiser (when nearby) |
 | `Q` | Discharge Solar Energy Wave |
+| `C` | Center / Reset Camera Behind Hero |
+| `R` | Reset Position to Central Plaza |
+| `F5` | Restart World (Reset Score & Rings) |
+| `Esc` | Pause / Resume Menu |
 | `Tab` | **Toggle Intel OpenVINO Adaptive World vs. Static Baseline** |
 
 ---

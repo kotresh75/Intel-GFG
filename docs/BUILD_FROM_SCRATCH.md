@@ -75,6 +75,7 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
   - `move_forward` (`W`), `move_back` (`S`), `move_left` (`A`), `move_right` (`D`)
   - `jump_jetpack` (`Space`), `sprint` (`Shift`), `interact_vehicle` (`E`)
   - `pulse_wave` (`Q`), `toggle_ai` (`Tab`), `shoot` (`Left Mouse Button`)
+  - `reset_pos` (`R`), `reset_camera` (`C`), `restart_game` (`F5`), `pause_game` (`Esc`)
 
 ### 3.3 Script Architecture (`game/scripts/`)
 | Script | Class Name | Responsibility |

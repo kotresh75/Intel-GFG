@@ -147,6 +147,10 @@ func _physics_process(delta: float) -> void:
 	shots_fired_recent = max(0.0, shots_fired_recent - delta * 0.8)
 	jetpack_time_recent = max(0.0, jetpack_time_recent - delta * 0.5)
 
+	if Input.is_action_just_pressed("reset_camera"):
+		yaw = visual_root.rotation.y
+		pitch = -0.28
+
 	camera_pivot.rotation = Vector3(pitch, yaw, 0.0)
 
 	if Input.is_action_just_pressed("interact_vehicle"):

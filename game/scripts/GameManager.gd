@@ -23,6 +23,7 @@ var banner_timer := 0.0
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_world()
 	_setup_entities()
 	_setup_hud_and_ai()
@@ -83,6 +84,9 @@ func _setup_hud_and_ai() -> void:
 	add_child(ov_client)
 
 	hud = CyberHUD.new()
+	hud.resume_requested.connect(_toggle_pause)
+	hud.reset_pos_requested.connect(_reset_positions)
+	hud.restart_requested.connect(_restart_world)
 	add_child(hud)
 
 
@@ -96,6 +100,17 @@ func _spawn_initial_rings() -> void:
 
 
 func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("pause_game"):
+		_toggle_pause()
+	if Input.is_action_just_pressed("restart_game"):
+		_restart_world()
+		return
+	if Input.is_action_just_pressed("reset_pos"):
+		_reset_positions()
+
+	if get_tree().paused:
+		return
+
 	if Input.is_action_just_pressed("toggle_ai"):
 		ai_enabled = not ai_enabled
 		hud.show_banner("OPENVINO ADAPTIVE WORLD ENABLED" if ai_enabled else "STATIC WORLD BASELINE")
@@ -187,6 +202,37 @@ func _on_energy_collected(ring: EnergyRing) -> void:
 	elif ai_enabled and style == "SPEEDSTER":
 		candidate.y = 2.0
 	ring.position = candidate
+
+
+func _toggle_pause() -> void:
+	var next_paused := not get_tree().paused
+	get_tree().paused = next_paused
+	hud.set_paused(next_paused)
+	if next_paused:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+
+func _reset_positions() -> void:
+	if get_tree().paused:
+		_toggle_pause()
+	player.velocity = Vector3.ZERO
+	vehicle.velocity = Vector3.ZERO
+	vehicle.speed_forward = 0.0
+	if player.in_vehicle:
+		vehicle.global_position = Vector3(0.0, 1.0, 0.0)
+		vehicle.rotation = Vector3.ZERO
+	else:
+		player.global_position = Vector3(0.0, 1.5, 0.0)
+		vehicle.global_position = Vector3(7.0, 0.8, 0.0)
+		vehicle.rotation = Vector3.ZERO
+	hud.show_banner("POSITION RESET TO CENTRAL PLAZA")
+	banner_timer = 1.8
+
+
+func _restart_world() -> void:
+	get_tree().paused = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	get_tree().reload_current_scene()
 
 
 func _get_nearest_ring(from_pos: Vector3) -> Vector3:
