@@ -165,15 +165,15 @@ func _inject_atlas_jump_animation(ap: AnimationPlayer, model_root: Node) -> void
 
 	# PUBG / Free Fire style tactical jump: tucked knees, bent elbows, forward lean
 	var bone_keys := [
-		["mixamorig:Spine", [[0.0, Vector3(14, 0, 0)], [0.22, Vector3(12, 0, 0)], [0.55, Vector3(16, 0, 0)]]],
-		["mixamorig:LeftUpLeg", [[0.0, Vector3(-18, 0, 0)], [0.22, Vector3(-48, 0, 4)], [0.55, Vector3(-18, 0, 0)]]],
-		["mixamorig:LeftLeg", [[0.0, Vector3(32, 0, 0)], [0.22, Vector3(72, 0, 0)], [0.55, Vector3(26, 0, 0)]]],
-		["mixamorig:RightUpLeg", [[0.0, Vector3(-10, 0, 0)], [0.22, Vector3(-34, 0, -4)], [0.55, Vector3(-14, 0, 0)]]],
-		["mixamorig:RightLeg", [[0.0, Vector3(24, 0, 0)], [0.22, Vector3(56, 0, 0)], [0.55, Vector3(22, 0, 0)]]],
-		["mixamorig:LeftArm", [[0.0, Vector3(-20, 0, -18)], [0.22, Vector3(-42, 0, -28)], [0.55, Vector3(-18, 0, -16)]]],
-		["mixamorig:LeftForeArm", [[0.0, Vector3(-40, 0, 0)], [0.22, Vector3(-65, 0, 0)], [0.55, Vector3(-35, 0, 0)]]],
-		["mixamorig:RightArm", [[0.0, Vector3(12, 0, 18)], [0.22, Vector3(-28, 0, 28)], [0.55, Vector3(-12, 0, 16)]]],
-		["mixamorig:RightForeArm", [[0.0, Vector3(-45, 0, 0)], [0.22, Vector3(-70, 0, 0)], [0.55, Vector3(-40, 0, 0)]]],
+		["mixamorig_Spine", [[0.0, Vector3(14, 0, 0)], [0.22, Vector3(12, 0, 0)], [0.55, Vector3(16, 0, 0)]]],
+		["mixamorig_LeftUpLeg", [[0.0, Vector3(-18, 0, 0)], [0.22, Vector3(-52, 0, 4)], [0.55, Vector3(-18, 0, 0)]]],
+		["mixamorig_LeftLeg", [[0.0, Vector3(32, 0, 0)], [0.22, Vector3(78, 0, 0)], [0.55, Vector3(26, 0, 0)]]],
+		["mixamorig_RightUpLeg", [[0.0, Vector3(-10, 0, 0)], [0.22, Vector3(-36, 0, -4)], [0.55, Vector3(-14, 0, 0)]]],
+		["mixamorig_RightLeg", [[0.0, Vector3(24, 0, 0)], [0.22, Vector3(60, 0, 0)], [0.55, Vector3(22, 0, 0)]]],
+		["mixamorig_LeftArm", [[0.0, Vector3(-20, 0, -18)], [0.22, Vector3(-42, 0, -28)], [0.55, Vector3(-18, 0, -16)]]],
+		["mixamorig_LeftForeArm", [[0.0, Vector3(-40, 0, 0)], [0.22, Vector3(-65, 0, 0)], [0.55, Vector3(-35, 0, 0)]]],
+		["mixamorig_RightArm", [[0.0, Vector3(12, 0, 18)], [0.22, Vector3(-28, 0, 28)], [0.55, Vector3(-12, 0, 16)]]],
+		["mixamorig_RightForeArm", [[0.0, Vector3(-45, 0, 0)], [0.22, Vector3(-70, 0, 0)], [0.55, Vector3(-40, 0, 0)]]],
 	]
 
 	for entry in bone_keys:
