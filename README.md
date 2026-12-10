@@ -26,7 +26,7 @@ intel/
 │   └── scripts/
 │       ├── TextureUtils.gd                # Procedural FastNoiseLite PBR & facade textures
 │       ├── CityBuilder.gd                 # Procedural sunlit eco-city, trees, parks & roads
-│       ├── Player.gd                      # On-foot hero, jetpack, energy pulse
+│       ├── Player.gd                      # Funny animated human hero, propeller cap, jetpack
 │       ├── Vehicle.gd                     # Eco-Cruiser driving & boost
 │       ├── EnergyRing.gd                  # Collectible golden solar energy rings
 │       ├── EMPProjectile.gd               # Player energy projectiles
