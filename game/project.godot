@@ -76,4 +76,4 @@ shoot={
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
-environment/defaults/default_clear_color=Color(0.03, 0.04, 0.09, 1)
+environment/defaults/default_clear_color=Color(0.55, 0.78, 0.96, 1)

@@ -8,6 +8,10 @@ var directive_label: Label
 var controls_label: Label
 var banner_label: Label
 
+const TEXT_DARK := Color(0.10, 0.16, 0.20)
+const ACCENT_TEAL := Color(0.08, 0.50, 0.42)
+const ACCENT_AMBER := Color(0.75, 0.45, 0.08)
+
 
 func _ready() -> void:
 	_build_ui()
@@ -25,10 +29,10 @@ func _make_panel(anchor_left: float, anchor_top: float, anchor_right: float, anc
 	panel.offset_bottom = offset_b
 
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.04, 0.07, 0.14, 0.82)
-	style.border_color = Color(0.0, 0.85, 1.0, 0.75)
+	style.bg_color = Color(0.96, 0.98, 0.97, 0.88)
+	style.border_color = Color(0.18, 0.64, 0.48, 0.85)
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
+	style.set_corner_radius_all(10)
 	style.set_content_margin_all(12)
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
@@ -36,86 +40,85 @@ func _make_panel(anchor_left: float, anchor_top: float, anchor_right: float, anc
 
 
 func _build_ui() -> void:
-	# Top-left: Hero / Vehicle stats
 	var left_panel := _make_panel(0.0, 0.0, 0.0, 0.0, 16, 16, 330, 155)
 	stats_label = Label.new()
-	stats_label.text = "GUARDIAN PROTOCOL\nHP: 100 | FUEL: 100%\nMODE: ON-FOOT"
+	stats_label.modulate = TEXT_DARK
+	stats_label.text = "GUARDIAN PROTOCOL\nENERGY: 100 | FUEL: 100%\nMODE: ON-FOOT"
 	left_panel.add_child(stats_label)
 
-	# Top-center: Mission status
 	var mid_panel := _make_panel(0.5, 0.0, 0.5, 0.0, -170, 16, 170, 105)
 	mission_label = Label.new()
+	mission_label.modulate = TEXT_DARK
 	mission_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mission_label.text = "RESCUED: 0 | BOTS: 0\nCITY STABILITY: 100%"
+	mission_label.text = "SOLAR RINGS: 0\nGRID CHARGE: 0%"
 	mid_panel.add_child(mission_label)
 
-	# Top-right: Intel OpenVINO Telemetry
-	var right_panel := _make_panel(1.0, 0.0, 1.0, 0.0, -400, 16, -16, 215)
+	var right_panel := _make_panel(1.0, 0.0, 1.0, 0.0, -400, 16, -16, 210)
 	var vbox := VBoxContainer.new()
 	right_panel.add_child(vbox)
 
 	ai_label = Label.new()
+	ai_label.modulate = TEXT_DARK
 	ai_label.text = "INTEL OPENVINO: CONNECTING...\nLATENCY: -- ms | STYLE: --"
 	vbox.add_child(ai_label)
 
 	directive_label = Label.new()
 	directive_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	directive_label.modulate = Color(0.2, 0.95, 1.0)
-	directive_label.text = "DIRECTIVE: STANDING BY"
+	directive_label.modulate = ACCENT_TEAL
+	directive_label.text = "WORLD AI: STANDING BY"
 	vbox.add_child(directive_label)
 
-	# Bottom-left: Controls
-	var bot_panel := _make_panel(0.0, 1.0, 0.0, 1.0, 16, -96, 560, -16)
+	var bot_panel := _make_panel(0.0, 1.0, 0.0, 1.0, 16, -96, 575, -16)
 	controls_label = Label.new()
-	controls_label.text = "WASD: Move/Drive | Space: Jump/Jetpack | Shift: Boost | LMB: EMP | RMB: Mouse Look\nE: Enter/Exit Cyber-Cruiser | Q: EMP Pulse | Tab: Toggle OpenVINO AI vs Scripted"
+	controls_label.modulate = TEXT_DARK
+	controls_label.text = "WASD: Move/Drive | Space: Jump/Jetpack | Shift: Boost | LMB: Pulse | RMB: Mouse Look\nE: Enter/Exit Eco-Cruiser | Q: Energy Wave | Tab: Toggle OpenVINO Adaptive World"
 	bot_panel.add_child(controls_label)
 
-	# Center banner for events / game over
 	banner_label = Label.new()
 	banner_label.anchor_left = 0.5
 	banner_label.anchor_top = 0.2
 	banner_label.anchor_right = 0.5
 	banner_label.anchor_bottom = 0.2
-	banner_label.offset_left = -260
-	banner_label.offset_right = 260
+	banner_label.offset_left = -280
+	banner_label.offset_right = 280
 	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner_label.modulate = Color(1.0, 0.9, 0.25)
+	banner_label.modulate = Color(0.12, 0.35, 0.22)
 	banner_label.text = ""
 	add_child(banner_label)
 
 
 func update_player_stats(hp: float, fuel: float, in_vehicle: bool, pulse_cd: float) -> void:
-	var mode_str := "CYBER-CRUISER (RAM READY)" if in_vehicle else "ON-FOOT + JETPACK"
+	var mode_str := "ECO-CRUISER" if in_vehicle else "ON-FOOT + JETPACK"
 	var pulse_str := "READY (Q)" if pulse_cd <= 0.05 else "%.1fs" % pulse_cd
-	stats_label.text = "GUARDIAN PROTOCOL\nHP: %d/100 | FUEL: %d%%\nMODE: %s\nEMP PULSE: %s" % [
+	stats_label.text = "GUARDIAN PROTOCOL\nVITALITY: %d/100 | FUEL: %d%%\nMODE: %s\nENERGY WAVE: %s" % [
 		int(hp), int(fuel), mode_str, pulse_str
 	]
 
 
-func update_mission(rescued: int, bots_killed: int, stability: float, score: int) -> void:
-	mission_label.text = "SCORE: %d\nRESCUED: %d | NEUTRALIZED: %d\nCITY STABILITY: %d%%" % [
-		score, rescued, bots_killed, int(stability)
+func update_mission(rings_collected: int, grid_charge: float, score: int) -> void:
+	mission_label.text = "SCORE: %d\nSOLAR RINGS: %d\nCLEAN GRID: %d%%" % [
+		score, rings_collected, int(grid_charge)
 	]
 
 
 func update_ai_telemetry(ai_enabled: bool, connected: bool, data: Dictionary) -> void:
 	if not ai_enabled:
-		ai_label.text = "AI MODE: SCRIPTED CHASE (BASELINE)\nPress [TAB] to enable Intel OpenVINO"
-		directive_label.modulate = Color(1.0, 0.55, 0.25)
-		directive_label.text = "DIRECTIVE: NAIVE STRAIGHT-LINE PURSUIT"
+		ai_label.text = "WORLD MODE: STATIC RINGS (BASELINE)\nPress [TAB] to enable Intel OpenVINO"
+		directive_label.modulate = ACCENT_AMBER
+		directive_label.text = "ADAPTIVE WORLD: PAUSED"
 		return
 
 	if not connected:
 		ai_label.text = "INTEL OPENVINO: RECONNECTING...\nws://127.0.0.1:8000/infer"
-		directive_label.modulate = Color(1.0, 0.85, 0.25)
-		directive_label.text = "DIRECTIVE: WAITING FOR PYTHON SERVER"
+		directive_label.modulate = ACCENT_AMBER
+		directive_label.text = "WAITING FOR LOCAL PYTHON SERVER"
 		return
 
 	var dev := str(data.get("device", "AUTO"))
 	var lat := float(data.get("latency_ms", 0.0))
 	var style := str(data.get("playstyle", "GUARDIAN"))
 	var t: Dictionary = data.get("tactics", {})
-	ai_label.text = "INTEL OPENVINO [%s] | %.2f ms\nPLAYSTYLE: %s\nINT:%.2f FLK:%.2f AMB:%.2f SWM:%.2f" % [
+	ai_label.text = "INTEL OPENVINO [%s] | %.2f ms\nPLAYSTYLE: %s\nSPD:%.2f AIR:%.2f PRK:%.2f EXP:%.2f" % [
 		dev,
 		lat,
 		style,
@@ -124,8 +127,8 @@ func update_ai_telemetry(ai_enabled: bool, connected: bool, data: Dictionary) ->
 		float(t.get("ambush_beacon", 0.0)),
 		float(t.get("swarm", 0.0)),
 	]
-	directive_label.modulate = Color(0.2, 0.95, 1.0)
-	directive_label.text = str(data.get("directive", "ADAPTIVE TACTICS ACTIVE"))
+	directive_label.modulate = ACCENT_TEAL
+	directive_label.text = "ADAPTING WORLD FOR: %s" % style
 
 
 func show_banner(msg: String) -> void:

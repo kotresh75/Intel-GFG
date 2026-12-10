@@ -38,19 +38,19 @@ func _build_visuals() -> void:
 	add_child(body_root)
 
 	var hull_mat := StandardMaterial3D.new()
-	hull_mat.albedo_color = Color(0.1, 0.14, 0.24)
-	hull_mat.roughness = 0.25
-	hull_mat.metallic = 0.7
+	hull_mat.albedo_color = Color(0.95, 0.96, 0.94)
+	hull_mat.roughness = 0.3
+	hull_mat.metallic = 0.25
 
 	var neon_mat := StandardMaterial3D.new()
-	neon_mat.albedo_color = Color(0.0, 0.95, 1.0)
+	neon_mat.albedo_color = Color(0.15, 0.72, 0.56)
 	neon_mat.emission_enabled = true
-	neon_mat.emission = Color(0.0, 0.95, 1.0)
-	neon_mat.emission_energy_multiplier = 2.6
+	neon_mat.emission = Color(0.15, 0.72, 0.56)
+	neon_mat.emission_energy_multiplier = 1.3
 
 	var cabin_mat := StandardMaterial3D.new()
-	cabin_mat.albedo_color = Color(0.04, 0.08, 0.14)
-	cabin_mat.roughness = 0.1
+	cabin_mat.albedo_color = Color(0.28, 0.45, 0.58)
+	cabin_mat.roughness = 0.15
 
 	# Chassis
 	var chassis := MeshInstance3D.new()

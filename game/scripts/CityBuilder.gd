@@ -1,20 +1,19 @@
 extends Node3D
 class_name CityBuilder
 
-const CITY_HALF := 110.0
+const WORLD_HALF := 110.0
 const BLOCK_STEP := 28.0
 
-var spawn_points: Array[Vector3] = []
-var beacon_points: Array[Vector3] = []
+var ring_points: Array[Vector3] = []
 
 
 func build_city() -> void:
-	_create_ground_and_roads()
-	_create_blocks()
-	_create_perimeter_wall()
+	_create_ground_and_paths()
+	_create_blocks_and_trees()
+	_create_perimeter_fence()
 
 
-func _make_mat(albedo: Color, emission: Color = Color.BLACK, emission_energy: float = 0.0, roughness: float = 0.7) -> StandardMaterial3D:
+func _make_mat(albedo: Color, emission: Color = Color.BLACK, emission_energy: float = 0.0, roughness: float = 0.75) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = albedo
 	mat.roughness = roughness
@@ -46,68 +45,88 @@ func _add_box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, with_c
 	return mesh_inst
 
 
-func _create_ground_and_roads() -> void:
-	var asphalt := _make_mat(Color(0.07, 0.08, 0.12), Color.BLACK, 0.0, 0.85)
-	_add_box(self, Vector3(0.0, -0.5, 0.0), Vector3(CITY_HALF * 2.2, 1.0, CITY_HALF * 2.2), asphalt, true)
+func _add_tree(pos: Vector3, trunk_mat: Material, leaf_mat: Material, scale_f: float = 1.0) -> void:
+	var trunk := MeshInstance3D.new()
+	var t_cyl := CylinderMesh.new()
+	t_cyl.top_radius = 0.25 * scale_f
+	t_cyl.bottom_radius = 0.35 * scale_f
+	t_cyl.height = 2.6 * scale_f
+	trunk.mesh = t_cyl
+	trunk.material_override = trunk_mat
+	trunk.position = pos + Vector3(0.0, 1.3 * scale_f, 0.0)
+	add_child(trunk)
 
-	var lane_mat := _make_mat(Color(0.1, 0.85, 1.0), Color(0.1, 0.85, 1.0), 1.4, 0.4)
+	var canopy := MeshInstance3D.new()
+	var c_sphere := SphereMesh.new()
+	c_sphere.radius = 1.8 * scale_f
+	c_sphere.height = 3.2 * scale_f
+	canopy.mesh = c_sphere
+	canopy.material_override = leaf_mat
+	canopy.position = pos + Vector3(0.0, 3.3 * scale_f, 0.0)
+	add_child(canopy)
+
+
+func _create_ground_and_paths() -> void:
+	var grass_mat := _make_mat(Color(0.36, 0.66, 0.34), Color.BLACK, 0.0, 0.9)
+	_add_box(self, Vector3(0.0, -0.5, 0.0), Vector3(WORLD_HALF * 2.2, 1.0, WORLD_HALF * 2.2), grass_mat, true)
+
+	var road_mat := _make_mat(Color(0.84, 0.82, 0.76), Color.BLACK, 0.0, 0.85)
 	for i in range(-3, 4):
 		var offset := float(i) * BLOCK_STEP
-		_add_box(self, Vector3(offset, 0.02, 0.0), Vector3(0.25, 0.04, CITY_HALF * 1.9), lane_mat, false)
-		_add_box(self, Vector3(0.0, 0.02, offset), Vector3(CITY_HALF * 1.9, 0.04, 0.25), lane_mat, false)
+		_add_box(self, Vector3(offset, 0.02, 0.0), Vector3(6.5, 0.04, WORLD_HALF * 1.95), road_mat, false)
+		_add_box(self, Vector3(0.0, 0.02, offset), Vector3(WORLD_HALF * 1.95, 0.04, 6.5), road_mat, false)
 
 
-func _create_blocks() -> void:
+func _create_blocks_and_trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
 
-	var bldg_mat := _make_mat(Color(0.11, 0.13, 0.2), Color.BLACK, 0.0, 0.5)
-	var plaza_mat := _make_mat(Color(0.13, 0.16, 0.22), Color.BLACK, 0.0, 0.75)
-	var neon_colors := [
-		Color(0.0, 0.9, 1.0),
-		Color(1.0, 0.25, 0.65),
-		Color(0.35, 1.0, 0.55),
-		Color(1.0, 0.72, 0.15),
+	var wall_colors := [
+		Color(0.94, 0.93, 0.89),
+		Color(0.89, 0.84, 0.75),
+		Color(0.82, 0.88, 0.86),
 	]
+	var roof_mat := _make_mat(Color(0.28, 0.58, 0.38), Color.BLACK, 0.0, 0.7)
+	var glass_mat := _make_mat(Color(0.55, 0.82, 0.95), Color.BLACK, 0.0, 0.15)
+	var plaza_mat := _make_mat(Color(0.9, 0.88, 0.82), Color.BLACK, 0.0, 0.8)
+	var trunk_mat := _make_mat(Color(0.45, 0.30, 0.18), Color.BLACK, 0.0, 0.9)
+	var leaf_mat := _make_mat(Color(0.24, 0.56, 0.26), Color.BLACK, 0.0, 0.85)
 
 	for gx in range(-3, 3):
 		for gz in range(-3, 3):
 			var cx := (float(gx) + 0.5) * BLOCK_STEP
 			var cz := (float(gz) + 0.5) * BLOCK_STEP
 
-			# Keep central plaza open for player & vehicle spawn
 			if abs(cx) < 20.0 and abs(cz) < 20.0:
-				_add_box(self, Vector3(cx, 0.08, cz), Vector3(16.0, 0.16, 16.0), plaza_mat, true)
-				beacon_points.append(Vector3(cx, 0.2, cz))
+				_add_box(self, Vector3(cx, 0.06, cz), Vector3(16.0, 0.12, 16.0), plaza_mat, true)
+				ring_points.append(Vector3(cx, 1.8, cz))
 				continue
 
-			# Leave some blocks as open parks / rescue plazas
 			if (gx + gz) % 3 == 0:
-				_add_box(self, Vector3(cx, 0.08, cz), Vector3(16.0, 0.16, 16.0), plaza_mat, true)
-				beacon_points.append(Vector3(cx, 0.2, cz))
-				spawn_points.append(Vector3(cx + 8.0, 1.0, cz + 8.0))
+				_add_box(self, Vector3(cx, 0.05, cz), Vector3(14.0, 0.1, 14.0), plaza_mat, true)
+				ring_points.append(Vector3(cx, 2.2, cz))
+				_add_tree(Vector3(cx - 7.5, 0.0, cz - 7.5), trunk_mat, leaf_mat, 1.1)
+				_add_tree(Vector3(cx + 7.5, 0.0, cz + 7.5), trunk_mat, leaf_mat, 1.0)
+				_add_tree(Vector3(cx - 7.5, 0.0, cz + 7.5), trunk_mat, leaf_mat, 0.9)
 				continue
 
-			var h := rng.randf_range(10.0, 28.0)
-			var w := rng.randf_range(11.0, 15.0)
-			var d := rng.randf_range(11.0, 15.0)
+			var h := rng.randf_range(9.0, 24.0)
+			var w := rng.randf_range(10.5, 14.0)
+			var d := rng.randf_range(10.5, 14.0)
+			var bldg_mat := _make_mat(wall_colors[abs(gx + gz) % wall_colors.size()], Color.BLACK, 0.0, 0.55)
 			_add_box(self, Vector3(cx, h * 0.5, cz), Vector3(w, h, d), bldg_mat, true)
 
-			var accent: Color = neon_colors[abs(gx * 7 + gz * 13) % neon_colors.size()]
-			var strip_mat := _make_mat(accent, accent, 2.2, 0.2)
-			# Roof neon rim
-			_add_box(self, Vector3(cx, h + 0.2, cz), Vector3(w + 0.3, 0.35, d + 0.3), strip_mat, false)
-			# Mid-level neon band
-			_add_box(self, Vector3(cx, h * 0.55, cz), Vector3(w + 0.25, 0.4, d + 0.25), strip_mat, false)
+			_add_box(self, Vector3(cx, h + 0.2, cz), Vector3(w - 0.6, 0.4, d - 0.6), roof_mat, false)
+			_add_box(self, Vector3(cx, h * 0.55, cz), Vector3(w + 0.18, 1.2, d + 0.18), glass_mat, false)
 
-			# Street-level spawn points along avenues
-			spawn_points.append(Vector3(cx + BLOCK_STEP * 0.5, 1.0, cz))
+			_add_tree(Vector3(cx + w * 0.5 + 2.5, 0.0, cz), trunk_mat, leaf_mat, 0.95)
+			ring_points.append(Vector3(cx, h + 2.5, cz))
 
 
-func _create_perimeter_wall() -> void:
-	var wall_mat := _make_mat(Color(0.06, 0.18, 0.28), Color(0.0, 0.65, 1.0), 0.9, 0.3)
-	var half := CITY_HALF
-	_add_box(self, Vector3(0.0, 3.0, -half), Vector3(half * 2.0, 6.0, 1.5), wall_mat, true)
-	_add_box(self, Vector3(0.0, 3.0, half), Vector3(half * 2.0, 6.0, 1.5), wall_mat, true)
-	_add_box(self, Vector3(-half, 3.0, 0.0), Vector3(1.5, 6.0, half * 2.0), wall_mat, true)
-	_add_box(self, Vector3(half, 3.0, 0.0), Vector3(1.5, 6.0, half * 2.0), wall_mat, true)
+func _create_perimeter_fence() -> void:
+	var stone_mat := _make_mat(Color(0.76, 0.74, 0.68), Color.BLACK, 0.0, 0.8)
+	var half := WORLD_HALF
+	_add_box(self, Vector3(0.0, 2.0, -half), Vector3(half * 2.0, 4.0, 1.5), stone_mat, true)
+	_add_box(self, Vector3(0.0, 2.0, half), Vector3(half * 2.0, 4.0, 1.5), stone_mat, true)
+	_add_box(self, Vector3(-half, 2.0, 0.0), Vector3(1.5, 4.0, half * 2.0), stone_mat, true)
+	_add_box(self, Vector3(half, 2.0, 0.0), Vector3(1.5, 4.0, half * 2.0), stone_mat, true)

@@ -79,15 +79,14 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
 ### 3.3 Script Architecture (`game/scripts/`)
 | Script | Class Name | Responsibility |
 | :--- | :--- | :--- |
-| `CityBuilder.gd` | `CityBuilder` | Builds the 220×220m neon road grid, procedural skyscrapers with emissive strips, open rescue plazas, perimeter walls, and populates `spawn_points` / `beacon_points`. |
-| `Player.gd` | `PlayerHero` | 3rd-person `CharacterBody3D` hero with `SpringArm3D` camera, jump + rechargeable jetpack with thruster flame, EMP blaster (`EMPProjectile`), and `Q` pulse wave. |
-| `EMPProjectile.gd` | `EMPProjectile` | `Area3D` glowing energy bolt used by both the hero and rogue bots. |
-| `Vehicle.gd` | `CyberVehicle` | `CharacterBody3D` Cyber-Cruiser with nitro boost, steering, boost flame, and high-speed ramming damage against rogue bots. |
-| `RescueBeacon.gd` | `RescueBeacon` | `Area3D` green light pillar + citizen hologram; standing/parking inside for 2.2s rescues a citizen. |
-| `RogueBot.gd` | `RogueBot` | Enemy drone whose visor color and movement AI switch dynamically between `SCRIPTED`, `INTERCEPT` (velocity lead prediction), `FLANK`, `AMBUSH_BEACON`, and `SWARM`. |
+| `CityBuilder.gd` | `CityBuilder` | Builds the sunlit 220×220m green grass terrain, paved roads, natural eco-buildings with rooftop gardens, trees, stone perimeter fence, and `ring_points`. |
+| `Player.gd` | `PlayerHero` | 3rd-person `CharacterBody3D` hero with `SpringArm3D` camera, jump + rechargeable jetpack, energy pulse (`EMPProjectile`), and `Q` energy wave. |
+| `EMPProjectile.gd` | `EMPProjectile` | `Area3D` energy bolt fired by the hero. |
+| `Vehicle.gd` | `CyberVehicle` | `CharacterBody3D` sunlit Eco-Cruiser with nitro boost and steering. |
+| `EnergyRing.gd` | `EnergyRing` | `Area3D` golden solar energy ring that charges the clean energy grid when collected. |
 | `OpenVINOClient.gd` | `OpenVINOClient` | `WebSocketPeer` client connecting to `ws://127.0.0.1:8000/infer` with auto-reconnect. |
-| `HUD.gd` | `CyberHUD` | `CanvasLayer` UI showing Hero/Vehicle stats, Mission/Stability counters, Controls, and the live **Intel OpenVINO Telemetry** panel. |
-| `GameManager.gd` | `GameManager` | Instantiates world & entities, manages 0.25s OpenVINO telemetry ticks, maps tactical weights to bot roles, handles `Tab` AI toggle, vehicle enter/exit, and rescues. |
+| `HUD.gd` | `CyberHUD` | Light frosted-glass `CanvasLayer` UI showing Hero/Vehicle stats, Clean Grid counters, Controls, and live **Intel OpenVINO Telemetry**. |
+| `GameManager.gd` | `GameManager` | Sets up `ProceduralSkyMaterial` + warm sun, instantiates world & entities, manages 0.25s OpenVINO telemetry ticks, and adapts Solar Ring placement to playstyle. |
 
 ### 3.4 Main Scene (`game/scenes/Main.tscn`)
 A single `Node3D` root named `Main` with `res://scripts/GameManager.gd` attached. Everything else (lighting, world environment, city geometry, hero, vehicle, beacons, bots, HUD) is instantiated cleanly by `GameManager.gd` on `_ready()`.

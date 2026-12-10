@@ -2,7 +2,7 @@
 
 **Game for Good 2026 (CMRIT × Intel) — Track 2: AI Remake (Reinvent a Classic in 3D)**
 
-**Guardian Protocol** is a 3D open-world action, rescue, and pursuit game built in **Godot 4.3 (GDScript)** paired with an offline **Intel OpenVINO** FastAPI + WebSocket AI server (`ws://127.0.0.1:8000/infer`). Switch seamlessly between on-foot hero combat (with jetpack & EMP pulse) and a high-speed Cyber-Cruiser vehicle while rescuing citizens and battling rogue AI bots whose squad tactics adapt to your playstyle in real time.
+**Guardian Protocol** is a bright, sunlit 3D open-world exploration and mobility game built in **Godot 4.3 (GDScript)** paired with an offline **Intel OpenVINO** FastAPI + WebSocket AI server (`ws://127.0.0.1:8000/infer`). Switch seamlessly between on-foot hero movement (with jetpack & energy pulse) and a sleek Eco-Cruiser vehicle across a natural green park-city with zero NPCs, collecting golden Solar Energy Rings while OpenVINO adapts ring placement and challenges to your playstyle in real time.
 
 ---
 
@@ -23,15 +23,14 @@ intel/
 │   ├── project.godot                      # Godot 4.3 project & Input Map
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
-│       ├── CityBuilder.gd                 # Procedural 3D neon city + collision + beacons
-│       ├── Player.gd                      # On-foot hero, jetpack, EMP blaster, pulse wave
-│       ├── Vehicle.gd                     # Cyber-Cruiser driving, boost, bot ramming
-│       ├── RescueBeacon.gd                # Citizen rescue zones
-│       ├── RogueBot.gd                    # Adaptive AI bots (Intercept/Flank/Ambush/Swarm)
-│       ├── EMPProjectile.gd               # Player & enemy energy projectiles
+│       ├── CityBuilder.gd                 # Procedural sunlit eco-city, trees, parks & roads
+│       ├── Player.gd                      # On-foot hero, jetpack, energy pulse
+│       ├── Vehicle.gd                     # Eco-Cruiser driving & boost
+│       ├── EnergyRing.gd                  # Collectible golden solar energy rings
+│       ├── EMPProjectile.gd               # Player energy projectiles
 │       ├── OpenVINOClient.gd              # Godot WebSocketPeer client -> 127.0.0.1:8000
-│       ├── HUD.gd                         # Cyber HUD + live Intel OpenVINO telemetry
-│       └── GameManager.gd                 # Core loop, wave spawning, AI-vs-Scripted toggle
+│       ├── HUD.gd                         # Light frosted-glass HUD + OpenVINO telemetry
+│       └── GameManager.gd                 # Core loop, sky/sun, adaptive ring placement
 ├── docs/
 │   └── BUILD_FROM_SCRATCH.md              # Step-by-step guide to rebuild from zero
 ├── run_linux.sh                           # Start OpenVINO server + Godot 4.3 on Linux
@@ -45,14 +44,14 @@ intel/
 
 | Key / Input | Action |
 | :--- | :--- |
-| `W A S D` | Move on foot / Drive & steer Cyber-Cruiser |
+| `W A S D` | Move on foot / Drive & steer Eco-Cruiser |
 | `Space` | Jump (tap) / Jetpack Boost (hold in air) |
 | `Shift` | Sprint (on foot) / Nitro Boost (in vehicle) |
-| `Left Mouse` | Fire EMP Blaster (on foot) |
+| `Left Mouse` | Fire Energy Pulse (on foot) |
 | `Right Mouse` | Toggle Mouse-Look Camera Capture |
-| `E` | Enter / Exit Cyber-Cruiser (when nearby) |
-| `Q` | Discharge EMP Pulse Wave (AOE damage) |
-| `Tab` | **Toggle Intel OpenVINO AI vs. Scripted Baseline** |
+| `E` | Enter / Exit Eco-Cruiser (when nearby) |
+| `Q` | Discharge Solar Energy Wave |
+| `Tab` | **Toggle Intel OpenVINO Adaptive World vs. Static Baseline** |
 
 ---
 
@@ -75,8 +74,8 @@ intel/
 ## Intel OpenVINO AI Architecture
 
 1. **Playstyle Classifier (`playstyle_model.xml`):**  
-   Takes 6 normalized telemetry features `[speed, jetpack_ratio, vehicle_ratio, fire_rate, rescue_focus, bot_proximity]` and classifies the player into `SPEEDSTER`, `AERIAL_ACE`, `BRAWLER`, or `GUARDIAN`.
-2. **Squad Tactical Coordinator (`squad_tactics_model.xml`):**  
-   Takes the 4 playstyle probabilities + 6 city/player context values `[chaos, bots_norm, rel_x, rel_z, beacon_dist, hp_norm]` and outputs tactical weights `[intercept, flank, ambush_beacon, swarm, hazard_intensity]`.
+   Takes 6 normalized telemetry features `[speed, jetpack_ratio, vehicle_ratio, fire_rate, explore_focus, ring_proximity]` and classifies the player into `SPEEDSTER`, `AERIAL_ACE`, `BRAWLER`, or `GUARDIAN`.
+2. **Adaptive World Coordinator (`squad_tactics_model.xml`):**  
+   Takes the 4 playstyle probabilities + 6 world/player context values and outputs adaptive weights used to tailor Solar Energy Ring placement (e.g., high rooftop/sky rings for `AERIAL_ACE`, avenue rings for `SPEEDSTER`).
 3. **Live Demonstration:**  
-   The top-right HUD displays the active Intel device (`GPU` / `CPU` / `AUTO`), inference latency in `ms`, detected playstyle, tactical weights, and current AI directive. Press `Tab` at any time to compare OpenVINO adaptive tactics against naive scripted pursuit.
+   The top-right frosted-glass HUD displays the active Intel device (`GPU` / `CPU` / `AUTO`), inference latency in `ms`, and detected playstyle. Press `Tab` at any time to compare OpenVINO adaptive world placement against static ring placement.

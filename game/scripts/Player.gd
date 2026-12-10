@@ -53,14 +53,14 @@ func _build_visuals() -> void:
 	add_child(visual_root)
 
 	var suit_mat := StandardMaterial3D.new()
-	suit_mat.albedo_color = Color(0.14, 0.2, 0.34)
-	suit_mat.roughness = 0.4
+	suit_mat.albedo_color = Color(0.92, 0.94, 0.96)
+	suit_mat.roughness = 0.45
 
 	var visor_mat := StandardMaterial3D.new()
-	visor_mat.albedo_color = Color(0.0, 0.95, 1.0)
+	visor_mat.albedo_color = Color(0.12, 0.68, 0.58)
 	visor_mat.emission_enabled = true
-	visor_mat.emission = Color(0.0, 0.95, 1.0)
-	visor_mat.emission_energy_multiplier = 2.5
+	visor_mat.emission = Color(0.12, 0.72, 0.62)
+	visor_mat.emission_energy_multiplier = 1.4
 
 	# Torso
 	var torso := MeshInstance3D.new()
