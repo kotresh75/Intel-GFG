@@ -25,6 +25,7 @@ var yaw := 0.0
 var pitch := -0.28
 
 var visual_root: Node3D
+var hero_model: Node3D
 var camera_pivot: Node3D
 var camera: Camera3D
 var thruster_flame: MeshInstance3D
@@ -55,12 +56,18 @@ func _build_visuals() -> void:
 
 	var scene_res: PackedScene = load("res://assets/models/hero.glb")
 	if scene_res:
-		var model := scene_res.instantiate()
-		model.scale = Vector3.ONE * 1.05
-		visual_root.add_child(model)
-		anim_player = _find_animation_player(model)
+		hero_model = scene_res.instantiate()
+		hero_model.scale = Vector3.ONE * 1.05
+		hero_model.rotation.y = PI
+		visual_root.add_child(hero_model)
+		customize_appearance(Color(0.16, 0.58, 0.52), Color(0.92, 0.90, 0.85))
+		anim_player = _find_animation_player(hero_model)
 		if anim_player:
-			_play_anim("Idle")
+			for anim_name in anim_player.get_animation_list():
+				var anim := anim_player.get_animation(anim_name)
+				if anim:
+					anim.loop_mode = Animation.LOOP_LINEAR
+			_play_anim("idle")
 	else:
 		push_warning("Could not load res://assets/models/hero.glb")
 
@@ -98,6 +105,27 @@ func _play_anim(anim_name: String) -> void:
 	if anim_player.has_animation(anim_name):
 		anim_player.play(anim_name, 0.15)
 		current_anim = anim_name
+
+
+func customize_appearance(primary_col: Color, joint_col: Color) -> void:
+	if not hero_model:
+		return
+	_apply_colors_recursive(hero_model, primary_col, joint_col)
+
+
+func _apply_colors_recursive(node: Node, primary_col: Color, joint_col: Color) -> void:
+	if node is MeshInstance3D and node.mesh:
+		for s_idx in range(node.mesh.get_surface_count()):
+			var orig: Material = node.mesh.surface_get_material(s_idx)
+			var mat := StandardMaterial3D.new()
+			mat.roughness = 0.55
+			if orig and "Joints" in orig.resource_name:
+				mat.albedo_color = joint_col
+			else:
+				mat.albedo_color = primary_col
+			node.set_surface_override_material(s_idx, mat)
+	for child in node.get_children():
+		_apply_colors_recursive(child, primary_col, joint_col)
 
 
 func _build_camera() -> void:
@@ -179,14 +207,14 @@ func _physics_process(delta: float) -> void:
 
 	thruster_flame.visible = is_using_jetpack
 
-	# Drive skeletal animations (Idle / Walk / Run) on rigged human model
+	# Drive skeletal animations (idle / walk / run) on normal human model
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	if horiz_speed > 11.5:
-		_play_anim("Run")
+		_play_anim("run")
 	elif horiz_speed > 1.0:
-		_play_anim("Walk")
+		_play_anim("walk")
 	else:
-		_play_anim("Idle")
+		_play_anim("idle")
 
 	# EMP Blaster
 	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0:

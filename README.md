@@ -14,7 +14,8 @@ intel/
 ├── GEMINI.md                              # Always-on rule: docs sync & git maintenance
 ├── .agents/skills/
 │   ├── keep-docs-updated/                 # Skill for maintaining README & build guide
-│   └── git-workflow/                      # Skill for clean Git commits & pushes to origin
+│   ├── git-workflow/                      # Skill for clean Git commits & pushes to origin
+│   └── roadmap-planning/                  # Skill for tracking targets in docs/PLANS.md
 ├── ai_server/
 │   ├── train_models.py                    # Trains MLPs on 4,000-sample dataset -> ONNX/IR
 │   ├── build_models.py                    # Quick model generator & OpenVINO smoke test
@@ -35,7 +36,8 @@ intel/
 │       ├── HUD.gd                         # Light frosted-glass HUD + OpenVINO telemetry
 │       └── GameManager.gd                 # Core loop, sky/sun, adaptive ring placement
 ├── docs/
-│   └── BUILD_FROM_SCRATCH.md              # Step-by-step guide to rebuild from zero
+│   ├── BUILD_FROM_SCRATCH.md              # Step-by-step guide to rebuild from zero
+│   └── PLANS.md                           # Upcoming targets, milestones & hackathon roadmap
 ├── run_linux.sh                           # Start OpenVINO server + Godot 4.3 on Linux
 ├── setup_windows.bat                      # Create .venv, install OpenVINO, build models (Win)
 └── launch_windows.bat                     # Start OpenVINO server + game on Windows

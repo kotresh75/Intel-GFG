@@ -1,0 +1,38 @@
+# Guardian Protocol — Upcoming Targets & Plans
+
+**Hackathon:** Game for Good 2026 (CMRIT × Intel) — Track 2: AI Remake  
+**Submission Deadline:** Dec 15, 2026 (12:00 PM IST)  
+**Grand Finale:** Dec 17, 2026 @ Intel Office (Intel-powered Windows PC required)
+
+---
+
+## Completed Milestones
+- [x] Offline Intel OpenVINO FastAPI + WebSocket server (`ws://127.0.0.1:8000/infer`)
+- [x] Trained dual MLPs (`playstyle_model` + `squad_tactics_model`) on 4,000-sample dataset (`training_metrics.json`)
+- [x] Sunlit natural 3D open-world (`CityBuilder.gd`) with `FastNoiseLite` PBR textures (`TextureUtils.gd`)
+- [x] Normal rigged human character (`hero.glb` / `Xbot`) with `idle` / `walk` / `run` animations + `customize_appearance()` hook
+- [x] Eco-Cruiser vehicle (`Vehicle.gd`), Solar Energy Rings (`EnergyRing.gd`), light frosted-glass HUD (`HUD.gd`)
+- [x] Controls (`R` reset pos, `C` center camera, `F5` restart, `Esc`/`P` pause menu, `Tab` OpenVINO toggle)
+- [x] Git repository, documentation sync rules/skills, and Windows launch scripts
+
+---
+
+## Upcoming Targets & Roadmap
+
+### Target 1 — In-Game Character Customization (Next)
+- Add a **Customize Character** panel (accessible from Pause Menu or hotkey) allowing live color/outfit switching via `Player.customize_appearance(primary_col, joint_col)` and preset themes.
+- Optionally add accessories/hats or swapable `.glb` character presets.
+
+### Target 2 — AI-Powered NPCs & Living World (Planned)
+- Re-introduce friendly/challenge NPCs driven directly by the trained `squad_tactics_model` outputs (`intercept`, `flank`, `ambush_beacon`, `swarm`, `hazard_intensity`) over the existing OpenVINO WebSocket.
+- Add dynamic OpenVINO world events (wind gusts, energy surges, adaptive checkpoint challenges).
+
+### Target 3 — Visual, Audio & Minimap Polish
+- Add a top-down **Minimap / Radar** in `HUD.gd` showing Solar Rings and Eco-Cruiser location.
+- Add synthesized Web/Godot sound effects (jetpack hum, ring chime, Eco-Cruiser boost, button clicks).
+- Replace Eco-Cruiser procedural mesh with a sleek `.glb` vehicle model.
+
+### Target 4 — Windows Intel PC Packaging & Final Demo Prep (Before Dec 15)
+- Export `GuardianProtocol.exe` from Godot 4.3 on Windows.
+- Test `setup_windows.bat` + `launch_windows.bat` end-to-end on an Intel-powered Windows PC.
+- Prepare a 3-minute live demo script highlighting `Tab` toggle, 3 ms OpenVINO telemetry, and training metrics.
