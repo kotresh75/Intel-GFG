@@ -26,6 +26,7 @@ intel/
 │   ├── assets/models/
 │   │   ├── hero.glb                       # Sophia character (Idle/Run/Jump/Fall)
 │   │   ├── xbot.glb                       # Atlas humanoid character (idle/walk/run)
+│   │   ├── atlas_jump.glb                 # Mixamo motion-captured jump clip for Atlas
 │   │   └── robot.glb                      # Echo-Bot character (Idle/Walking/Running/Jump)
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/

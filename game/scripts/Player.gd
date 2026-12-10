@@ -143,55 +143,34 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-func _find_skeleton(node: Node) -> Skeleton3D:
-	if node is Skeleton3D:
-		return node
-	for child in node.get_children():
-		var found := _find_skeleton(child)
-		if found:
-			return found
-	return null
-
-
-func _inject_atlas_jump_animation(ap: AnimationPlayer, model_root: Node) -> void:
-	var skel := _find_skeleton(model_root)
-	if not skel:
+func _inject_atlas_jump_animation(ap: AnimationPlayer, _model_root: Node) -> void:
+	var jump_scene: PackedScene = load("res://assets/models/atlas_jump.glb")
+	if not jump_scene:
+		push_warning("Could not load res://assets/models/atlas_jump.glb")
 		return
-	var root_node := ap.get_node(ap.root_node)
-	var skel_path := str(root_node.get_path_to(skel))
-	var anim := Animation.new()
-	anim.length = 0.65
-	anim.loop_mode = Animation.LOOP_NONE
-
-	# PUBG / Free Fire style tactical jump: tucked knees, bent elbows, forward lean
-	var bone_keys := [
-		["mixamorig_Spine", [[0.0, Vector3(14, 0, 0)], [0.22, Vector3(12, 0, 0)], [0.55, Vector3(16, 0, 0)]]],
-		["mixamorig_LeftUpLeg", [[0.0, Vector3(-18, 0, 0)], [0.22, Vector3(-52, 0, 4)], [0.55, Vector3(-18, 0, 0)]]],
-		["mixamorig_LeftLeg", [[0.0, Vector3(32, 0, 0)], [0.22, Vector3(78, 0, 0)], [0.55, Vector3(26, 0, 0)]]],
-		["mixamorig_RightUpLeg", [[0.0, Vector3(-10, 0, 0)], [0.22, Vector3(-36, 0, -4)], [0.55, Vector3(-14, 0, 0)]]],
-		["mixamorig_RightLeg", [[0.0, Vector3(24, 0, 0)], [0.22, Vector3(60, 0, 0)], [0.55, Vector3(22, 0, 0)]]],
-		["mixamorig_LeftArm", [[0.0, Vector3(-20, 0, -18)], [0.22, Vector3(-42, 0, -28)], [0.55, Vector3(-18, 0, -16)]]],
-		["mixamorig_LeftForeArm", [[0.0, Vector3(-40, 0, 0)], [0.22, Vector3(-65, 0, 0)], [0.55, Vector3(-35, 0, 0)]]],
-		["mixamorig_RightArm", [[0.0, Vector3(12, 0, 18)], [0.22, Vector3(-28, 0, 28)], [0.55, Vector3(-12, 0, 16)]]],
-		["mixamorig_RightForeArm", [[0.0, Vector3(-45, 0, 0)], [0.22, Vector3(-70, 0, 0)], [0.55, Vector3(-40, 0, 0)]]],
-	]
-
-	for entry in bone_keys:
-		var bone_name: String = entry[0]
-		var bone_idx := skel.find_bone(bone_name)
-		if bone_idx == -1:
-			continue
-		var rest_q := skel.get_bone_rest(bone_idx).basis.get_rotation_quaternion()
-		var t_idx := anim.add_track(Animation.TYPE_ROTATION_3D)
-		anim.track_set_path(t_idx, NodePath(skel_path + ":" + bone_name))
-		for kf in entry[1]:
-			var euler_rad := Vector3(deg_to_rad(kf[1].x), deg_to_rad(kf[1].y), deg_to_rad(kf[1].z))
-			var q := rest_q * Quaternion.from_euler(euler_rad)
-			anim.rotation_track_insert_key(t_idx, float(kf[0]), q)
-
+	var tmp := jump_scene.instantiate()
+	var jump_ap := _find_animation_player(tmp)
+	if not jump_ap:
+		tmp.queue_free()
+		return
+	var anim_list := jump_ap.get_animation_list()
+	if anim_list.is_empty():
+		tmp.queue_free()
+		return
+	var src_anim := jump_ap.get_animation(anim_list[0])
+	if not src_anim:
+		tmp.queue_free()
+		return
+	var jump_anim := src_anim.duplicate(true) as Animation
+	jump_anim.loop_mode = Animation.LOOP_NONE
+	# Remove root-motion position tracks so Godot physics controls jump arc cleanly
+	for t_idx in range(jump_anim.get_track_count() - 1, -1, -1):
+		if jump_anim.track_get_type(t_idx) == Animation.TYPE_POSITION_3D:
+			jump_anim.remove_track(t_idx)
 	var lib := ap.get_animation_library("")
 	if lib:
-		lib.add_animation("jump", anim)
+		lib.add_animation("jump", jump_anim)
+	tmp.queue_free()
 
 
 func _play_anim(anim_name: String, speed: float = 1.0) -> void:
