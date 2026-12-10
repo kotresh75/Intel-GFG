@@ -143,7 +143,23 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-func _inject_atlas_jump_animation(ap: AnimationPlayer, _model_root: Node) -> void:
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found:
+			return found
+	return null
+
+
+func _inject_atlas_jump_animation(ap: AnimationPlayer, model_root: Node) -> void:
+	var skel := _find_skeleton(model_root)
+	if not skel:
+		return
+	var root_node := ap.get_node(ap.root_node)
+	var skel_path := str(root_node.get_path_to(skel))
+
 	var jump_scene: PackedScene = load("res://assets/models/atlas_jump.glb")
 	if not jump_scene:
 		push_warning("Could not load res://assets/models/atlas_jump.glb")
@@ -163,10 +179,18 @@ func _inject_atlas_jump_animation(ap: AnimationPlayer, _model_root: Node) -> voi
 		return
 	var jump_anim := src_anim.duplicate(true) as Animation
 	jump_anim.loop_mode = Animation.LOOP_NONE
-	# Remove root-motion position tracks so Godot physics controls jump arc cleanly
+	# Remap Node3D bone hierarchy paths (Armature/Hips/Spine) -> Skeleton3D:bone_name
 	for t_idx in range(jump_anim.get_track_count() - 1, -1, -1):
 		if jump_anim.track_get_type(t_idx) == Animation.TYPE_POSITION_3D:
 			jump_anim.remove_track(t_idx)
+			continue
+		var raw := str(jump_anim.track_get_path(t_idx))
+		var bone_name := raw.get_slice(":", 1) if ":" in raw else raw.get_slice("/", raw.get_slice_count("/") - 1)
+		if skel.find_bone(bone_name) == -1:
+			jump_anim.remove_track(t_idx)
+			continue
+		jump_anim.track_set_path(t_idx, NodePath(skel_path + ":" + bone_name))
+
 	var lib := ap.get_animation_library("")
 	if lib:
 		lib.add_animation("jump", jump_anim)
@@ -304,9 +328,9 @@ func _physics_process(delta: float) -> void:
 		var j_anim := str(cfg["jump"])
 		var f_anim := str(cfg["fall"])
 		if velocity.y > 0.5 and j_anim != "":
-			_play_anim(j_anim, 1.0)
+			_play_anim(j_anim, 1.5 if current_char_id == "atlas" else 1.0)
 		elif f_anim != "":
-			_play_anim(f_anim, 1.0)
+			_play_anim(f_anim, 1.5 if current_char_id == "atlas" else 1.0)
 		else:
 			var r_anim := str(cfg["run"])
 			if anim_player and r_anim != "" and anim_player.has_animation(r_anim) and current_anim != "__leap__":
