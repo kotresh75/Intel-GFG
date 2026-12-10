@@ -54,7 +54,7 @@ intel/
 | `C` | Center / Reset Camera Behind Hero |
 | `R` | Reset Position to Central Plaza |
 | `F5` | Restart World (Reset Score & Rings) |
-| `Esc` | Pause / Resume Menu |
+| `Esc` / `P` | Pause / Resume Menu (Resume, Toggle AI, Reset Pos, Restart, Quit) |
 | `Tab` | **Toggle Intel OpenVINO Adaptive World vs. Static Baseline** |
 
 ---

@@ -4,6 +4,8 @@ class_name CyberHUD
 signal resume_requested
 signal reset_pos_requested
 signal restart_requested
+signal toggle_ai_requested
+signal quit_requested
 
 var stats_label: Label
 var mission_label: Label
@@ -11,6 +13,7 @@ var ai_label: Label
 var directive_label: Label
 var controls_label: Label
 var banner_label: Label
+var pause_backdrop: ColorRect
 var pause_panel: PanelContainer
 
 const TEXT_DARK := Color(0.10, 0.16, 0.20)
@@ -79,8 +82,15 @@ func _build_ui() -> void:
 	controls_label.text = "WASD: Move/Drive | Space: Jump/Jetpack | Shift: Boost | LMB: Pulse | RMB: Mouse Look\nE: Eco-Cruiser | Q: Energy Wave | C: Center Camera | R: Reset Pos | F5: Restart | Esc: Pause | Tab: AI"
 	bot_panel.add_child(controls_label)
 
-	# Pause overlay
-	pause_panel = _make_panel(0.5, 0.5, 0.5, 0.5, -160, -115, 160, 115)
+	# Pause overlay with soft dim backdrop
+	pause_backdrop = ColorRect.new()
+	pause_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pause_backdrop.color = Color(0.92, 0.96, 0.95, 0.45)
+	pause_backdrop.visible = false
+	pause_backdrop.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(pause_backdrop)
+
+	pause_panel = _make_panel(0.5, 0.5, 0.5, 0.5, -170, -165, 170, 165)
 	pause_panel.visible = false
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	var p_box := VBoxContainer.new()
@@ -90,13 +100,15 @@ func _build_ui() -> void:
 	var p_title := Label.new()
 	p_title.modulate = TEXT_DARK
 	p_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	p_title.text = "PAUSED"
+	p_title.text = "GAME PAUSED"
 	p_box.add_child(p_title)
 
 	for btn_cfg in [
-		["Resume (Esc)", "resume"],
+		["Resume (Esc / P)", "resume"],
+		["Toggle OpenVINO AI (Tab)", "toggle_ai"],
 		["Reset Position (R)", "reset"],
 		["Restart World (F5)", "restart"],
+		["Quit Game", "quit"],
 	]:
 		var btn := Button.new()
 		btn.text = btn_cfg[0]
@@ -104,10 +116,14 @@ func _build_ui() -> void:
 		btn.pressed.connect(func() -> void:
 			if action_name == "resume":
 				resume_requested.emit()
+			elif action_name == "toggle_ai":
+				toggle_ai_requested.emit()
 			elif action_name == "reset":
 				reset_pos_requested.emit()
 			elif action_name == "restart":
 				restart_requested.emit()
+			elif action_name == "quit":
+				quit_requested.emit()
 		)
 		p_box.add_child(btn)
 
@@ -173,4 +189,5 @@ func show_banner(msg: String) -> void:
 
 
 func set_paused(is_paused: bool) -> void:
+	pause_backdrop.visible = is_paused
 	pause_panel.visible = is_paused

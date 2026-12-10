@@ -85,8 +85,10 @@ func _setup_hud_and_ai() -> void:
 
 	hud = CyberHUD.new()
 	hud.resume_requested.connect(_toggle_pause)
+	hud.toggle_ai_requested.connect(_on_toggle_ai_from_menu)
 	hud.reset_pos_requested.connect(_reset_positions)
 	hud.restart_requested.connect(_restart_world)
+	hud.quit_requested.connect(func() -> void: get_tree().quit())
 	add_child(hud)
 
 
@@ -202,6 +204,11 @@ func _on_energy_collected(ring: EnergyRing) -> void:
 	elif ai_enabled and style == "SPEEDSTER":
 		candidate.y = 2.0
 	ring.position = candidate
+
+
+func _on_toggle_ai_from_menu() -> void:
+	ai_enabled = not ai_enabled
+	hud.update_ai_telemetry(ai_enabled, ov_connected, last_ai_data)
 
 
 func _toggle_pause() -> void:
