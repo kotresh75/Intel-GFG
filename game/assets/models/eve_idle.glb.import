@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bi2do3womdynp"
-path="res://.godot/imported/xbot.glb-a3e5fae62d0d54ea8c0e8a10dd617bd6.scn"
+uid="uid://bwaj2v0fe6tjd"
+path="res://.godot/imported/eve_idle.glb-8873aaf3695f821de6576e17e09c97c9.scn"
 
 [deps]
 
-source_file="res://assets/models/xbot.glb"
-dest_files=["res://.godot/imported/xbot.glb-a3e5fae62d0d54ea8c0e8a10dd617bd6.scn"]
+source_file="res://assets/models/eve_idle.glb"
+dest_files=["res://.godot/imported/eve_idle.glb-8873aaf3695f821de6576e17e09c97c9.scn"]
 
 [params]
 

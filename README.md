@@ -25,8 +25,8 @@ intel/
 │   ├── project.godot                      # Godot 4.3 project & Input Map
 │   ├── assets/models/
 │   │   ├── hero.glb                       # Sophia character (Idle/Run/Jump/Fall)
-│   │   ├── xbot.glb                       # Atlas humanoid character (idle/walk/run)
-│   │   ├── atlas_jump.glb                 # Mixamo motion-captured jump clip for Atlas
+│   │   ├── eve.glb                        # Eve Mixamo character mesh
+│   │   ├── eve_idle.glb / eve_walk.glb / eve_run.glb / atlas_jump.glb # Eve mocap clips
 │   │   └── robot.glb                      # Echo-Bot character (Idle/Walking/Running/Jump)
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
@@ -61,7 +61,7 @@ intel/
 | `Left / Right Arrow` | Orbit 3rd-Person Camera (trackpad-friendly) |
 | `E` | Enter / Exit Eco-Cruiser (when nearby) |
 | `Q` | Discharge Solar Energy Wave |
-| `V` | Switch Playable Character (Sophia / Atlas / Echo-Bot) |
+| `V` | Switch Playable Character (Sophia / Eve / Echo-Bot) |
 | `C` | Center / Reset Camera Behind Hero |
 | `R` | Reset Position to Central Plaza |
 | `F5` | Restart World (Reset Score & Rings) |

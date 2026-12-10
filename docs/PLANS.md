@@ -13,7 +13,7 @@
 - [x] Normal rigged human character (`hero.glb` / `Xbot`) with `idle` / `walk` / `run` animations + `customize_appearance()` hook
 - [x] Eco-Cruiser vehicle (`Vehicle.gd`), Solar Energy Rings (`EnergyRing.gd`), light frosted-glass HUD (`HUD.gd`)
 - [x] Controls (`R` reset pos, `C` center camera, `F5` restart, `Esc`/`P` pause menu, `Tab` OpenVINO toggle)
-- [x] Multi-character switching (`V` / Pause Menu): Sophia (`hero.glb`), Atlas (`xbot.glb`), and Echo-Bot (`robot.glb`)
+- [x] Multi-character switching (`V` / Pause Menu): Sophia (`hero.glb`), Eve (`eve.glb` + Mixamo mocap), and Echo-Bot (`robot.glb`)
 - [x] Git repository, documentation sync rules/skills, and Windows launch scripts
 
 ---

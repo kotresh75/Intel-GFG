@@ -21,7 +21,7 @@ var air_time_recent := 0.0
 var yaw := 0.0
 var pitch := -0.28
 
-const CHARACTER_ORDER := ["sophia", "atlas", "bot"]
+const CHARACTER_ORDER := ["sophia", "eve", "bot"]
 const CHARACTERS := {
 	"sophia": {
 		"name": "Sophia",
@@ -33,10 +33,10 @@ const CHARACTERS := {
 		"jump": "Jump",
 		"fall": "Fall",
 	},
-	"atlas": {
-		"name": "Atlas",
-		"path": "res://assets/models/xbot.glb",
-		"scale": 1.05,
+	"eve": {
+		"name": "Eve",
+		"path": "res://assets/models/eve.glb",
+		"scale": 1.0,
 		"idle": "idle",
 		"walk": "walk",
 		"run": "run",
@@ -114,6 +114,15 @@ func set_character(char_id: String) -> void:
 		hero_model.rotation.y = PI
 		visual_root.add_child(hero_model)
 		anim_player = _find_animation_player(hero_model)
+		if char_id == "eve":
+			if not anim_player:
+				anim_player = AnimationPlayer.new()
+				hero_model.add_child(anim_player)
+				anim_player.add_animation_library("", AnimationLibrary.new())
+			_load_clip_into_player(anim_player, hero_model, "res://assets/models/eve_idle.glb", "idle", true)
+			_load_clip_into_player(anim_player, hero_model, "res://assets/models/eve_walk.glb", "walk", true)
+			_load_clip_into_player(anim_player, hero_model, "res://assets/models/eve_run.glb", "run", true)
+			_load_clip_into_player(anim_player, hero_model, "res://assets/models/atlas_jump.glb", "jump", false)
 		if anim_player:
 			for key in ["idle", "walk", "run", "fall"]:
 				var a_name := str(cfg[key])
@@ -122,8 +131,6 @@ func set_character(char_id: String) -> void:
 					if anim:
 						anim.loop_mode = Animation.LOOP_LINEAR
 			var j_name := str(cfg["jump"])
-			if j_name == "jump" and not anim_player.has_animation("jump"):
-				_inject_atlas_jump_animation(anim_player, hero_model)
 			if j_name != "" and anim_player.has_animation(j_name):
 				var j_anim := anim_player.get_animation(j_name)
 				if j_anim:
@@ -153,47 +160,48 @@ func _find_skeleton(node: Node) -> Skeleton3D:
 	return null
 
 
-func _inject_atlas_jump_animation(ap: AnimationPlayer, model_root: Node) -> void:
+func _load_clip_into_player(ap: AnimationPlayer, model_root: Node, glb_path: String, anim_name: String, loop: bool) -> void:
 	var skel := _find_skeleton(model_root)
 	if not skel:
 		return
 	var root_node := ap.get_node(ap.root_node)
 	var skel_path := str(root_node.get_path_to(skel))
 
-	var jump_scene: PackedScene = load("res://assets/models/atlas_jump.glb")
-	if not jump_scene:
-		push_warning("Could not load res://assets/models/atlas_jump.glb")
+	var clip_scene: PackedScene = load(glb_path)
+	if not clip_scene:
+		push_warning("Could not load clip: " + glb_path)
 		return
-	var tmp := jump_scene.instantiate()
-	var jump_ap := _find_animation_player(tmp)
-	if not jump_ap:
+	var tmp := clip_scene.instantiate()
+	var clip_ap := _find_animation_player(tmp)
+	if not clip_ap:
 		tmp.queue_free()
 		return
-	var anim_list := jump_ap.get_animation_list()
+	var anim_list := clip_ap.get_animation_list()
 	if anim_list.is_empty():
 		tmp.queue_free()
 		return
-	var src_anim := jump_ap.get_animation(anim_list[0])
+	var src_anim := clip_ap.get_animation(anim_list[0])
 	if not src_anim:
 		tmp.queue_free()
 		return
-	var jump_anim := src_anim.duplicate(true) as Animation
-	jump_anim.loop_mode = Animation.LOOP_NONE
-	# Remap Node3D bone hierarchy paths (Armature/Hips/Spine) -> Skeleton3D:bone_name
-	for t_idx in range(jump_anim.get_track_count() - 1, -1, -1):
-		if jump_anim.track_get_type(t_idx) == Animation.TYPE_POSITION_3D:
-			jump_anim.remove_track(t_idx)
+	var new_anim := src_anim.duplicate(true) as Animation
+	new_anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	for t_idx in range(new_anim.get_track_count() - 1, -1, -1):
+		if new_anim.track_get_type(t_idx) == Animation.TYPE_POSITION_3D:
+			new_anim.remove_track(t_idx)
 			continue
-		var raw := str(jump_anim.track_get_path(t_idx))
+		var raw := str(new_anim.track_get_path(t_idx))
 		var bone_name := raw.get_slice(":", 1) if ":" in raw else raw.get_slice("/", raw.get_slice_count("/") - 1)
 		if skel.find_bone(bone_name) == -1:
-			jump_anim.remove_track(t_idx)
+			new_anim.remove_track(t_idx)
 			continue
-		jump_anim.track_set_path(t_idx, NodePath(skel_path + ":" + bone_name))
+		new_anim.track_set_path(t_idx, NodePath(skel_path + ":" + bone_name))
 
 	var lib := ap.get_animation_library("")
-	if lib:
-		lib.add_animation("jump", jump_anim)
+	if not lib:
+		lib = AnimationLibrary.new()
+		ap.add_animation_library("", lib)
+	lib.add_animation(anim_name, new_anim)
 	tmp.queue_free()
 
 
@@ -328,9 +336,9 @@ func _physics_process(delta: float) -> void:
 		var j_anim := str(cfg["jump"])
 		var f_anim := str(cfg["fall"])
 		if velocity.y > 0.5 and j_anim != "":
-			_play_anim(j_anim, 1.5 if current_char_id == "atlas" else 1.0)
+			_play_anim(j_anim, 1.5 if current_char_id == "eve" else 1.0)
 		elif f_anim != "":
-			_play_anim(f_anim, 1.5 if current_char_id == "atlas" else 1.0)
+			_play_anim(f_anim, 1.5 if current_char_id == "eve" else 1.0)
 		else:
 			var r_anim := str(cfg["run"])
 			if anim_player and r_anim != "" and anim_player.has_animation(r_anim) and current_anim != "__leap__":
