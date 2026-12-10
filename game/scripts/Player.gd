@@ -83,8 +83,19 @@ func _play_anim(anim_name: String) -> void:
 	if not anim_player or current_anim == anim_name:
 		return
 	if anim_player.has_animation(anim_name):
-		anim_player.play(anim_name, 0.15)
+		anim_player.speed_scale = 1.0
+		anim_player.play(anim_name, 0.12)
 		current_anim = anim_name
+
+
+func _play_jump_pose() -> void:
+	if not anim_player:
+		return
+	if current_anim != "jump" and anim_player.has_animation("run"):
+		anim_player.play("run", 0.08)
+		anim_player.seek(0.16, true)
+		anim_player.pause()
+		current_anim = "jump"
 
 
 func customize_appearance(primary_col: Color, joint_col: Color) -> void:
@@ -200,10 +211,10 @@ func _physics_process(delta: float) -> void:
 		var target_tilt := clampf(velocity.y * 0.018, -0.2, 0.2) if not grounded else 0.0
 		hero_model.rotation.x = lerpf(hero_model.rotation.x, target_tilt, delta * 10.0)
 
-	# Drive skeletal animations (idle / walk / run / jump pose)
+	# Drive skeletal animations (idle / walk / run / athletic jump leap pose)
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	if not grounded:
-		_play_anim("sneak_pose")
+		_play_jump_pose()
 	elif horiz_speed > 11.5:
 		_play_anim("run")
 	elif horiz_speed > 1.0:
