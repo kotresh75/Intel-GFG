@@ -79,7 +79,7 @@ func _build_ui() -> void:
 	var bot_panel := _make_panel(0.0, 1.0, 0.0, 1.0, 16, -110, 680, -16)
 	controls_label = Label.new()
 	controls_label.modulate = TEXT_DARK
-	controls_label.text = "WASD: Move/Drive | Space: Jump/Jetpack | Shift: Boost | LMB: Pulse | RMB: Mouse Look\nE: Eco-Cruiser | Q: Energy Wave | C: Center Camera | R: Reset Pos | F5: Restart | Esc: Pause | Tab: AI"
+	controls_label.text = "WASD: Move/Drive | Space: Jump | Shift: Sprint/Boost | LMB: Pulse | RMB: Mouse Look\nE: Eco-Cruiser | Q: Energy Wave | C: Center Camera | R: Reset Pos | F5: Restart | Esc/P: Pause | Tab: AI"
 	bot_panel.add_child(controls_label)
 
 	# Pause overlay with soft dim backdrop
@@ -141,10 +141,11 @@ func _build_ui() -> void:
 
 
 func update_player_stats(hp: float, fuel: float, in_vehicle: bool, pulse_cd: float) -> void:
-	var mode_str := "ECO-CRUISER" if in_vehicle else "ON-FOOT + JETPACK"
+	var mode_str := "ECO-CRUISER" if in_vehicle else "ON-FOOT"
 	var pulse_str := "READY (Q)" if pulse_cd <= 0.05 else "%.1fs" % pulse_cd
-	stats_label.text = "GUARDIAN PROTOCOL\nVITALITY: %d/100 | FUEL: %d%%\nMODE: %s\nENERGY WAVE: %s" % [
-		int(hp), int(fuel), mode_str, pulse_str
+	var extra_str := " | BOOST: %d%%" % int(fuel) if in_vehicle else ""
+	stats_label.text = "GUARDIAN PROTOCOL\nVITALITY: %d/100%s\nMODE: %s\nENERGY WAVE: %s" % [
+		int(hp), extra_str, mode_str, pulse_str
 	]
 
 

@@ -2,7 +2,7 @@
 
 **Game for Good 2026 (CMRIT × Intel) — Track 2: AI Remake (Reinvent a Classic in 3D)**
 
-**Guardian Protocol** is a bright, sunlit 3D open-world exploration and mobility game built in **Godot 4.3 (GDScript)** paired with an offline **Intel OpenVINO** FastAPI + WebSocket AI server (`ws://127.0.0.1:8000/infer`). Switch seamlessly between on-foot hero movement (with jetpack & energy pulse) and a sleek Eco-Cruiser vehicle across a natural green park-city with zero NPCs, collecting golden Solar Energy Rings while OpenVINO adapts ring placement and challenges to your playstyle in real time.
+**Guardian Protocol** is a bright, sunlit 3D open-world exploration and mobility game built in **Godot 4.3 (GDScript)** paired with an offline **Intel OpenVINO** FastAPI + WebSocket AI server (`ws://127.0.0.1:8000/infer`). Switch seamlessly between on-foot hero movement (run, jump & energy pulse) and a sleek Eco-Cruiser vehicle across a natural green park-city with zero NPCs, collecting golden Solar Energy Rings while OpenVINO adapts ring placement and challenges to your playstyle in real time.
 
 ---
 
@@ -28,7 +28,7 @@ intel/
 │   └── scripts/
 │       ├── TextureUtils.gd                # Procedural FastNoiseLite PBR & facade textures
 │       ├── CityBuilder.gd                 # Procedural sunlit eco-city, trees, parks & roads
-│       ├── Player.gd                      # Rigged 3D human hero, skeletal anims & jetpack
+│       ├── Player.gd                      # Rigged 3D human hero, skeletal anims & jump
 │       ├── Vehicle.gd                     # Eco-Cruiser driving & boost
 │       ├── EnergyRing.gd                  # Collectible golden solar energy rings
 │       ├── EMPProjectile.gd               # Player energy projectiles
@@ -50,7 +50,7 @@ intel/
 | Key / Input | Action |
 | :--- | :--- |
 | `W A S D` | Move on foot / Drive & steer Eco-Cruiser |
-| `Space` | Jump (tap) / Jetpack Boost (hold in air) |
+| `Space` | Jump |
 | `Shift` | Sprint (on foot) / Nitro Boost (in vehicle) |
 | `Left Mouse` | Fire Energy Pulse (on foot) |
 | `Right Mouse` | Toggle Mouse-Look Camera Capture |

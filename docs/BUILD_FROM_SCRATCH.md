@@ -82,7 +82,7 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
 | :--- | :--- | :--- |
 | `TextureUtils.gd` | `TextureUtils` | Generates seamless `FastNoiseLite` PBR textures (grass, stone roads, bark, leaves) and architectural window-grid facades. |
 | `CityBuilder.gd` | `CityBuilder` | Builds the sunlit 220×220m green grass terrain, paved roads, natural eco-buildings with rooftop gardens, trees, stone perimeter fence, and `ring_points`. |
-| `Player.gd` | `PlayerHero` | Loads normal rigged 3D human `res://assets/models/hero.glb` (`Xbot`) with looping `idle`/`walk`/`run` animations, `customize_appearance()` color hook, `SpringArm3D` camera, jump + jetpack, energy pulse, and `Q` wave. |
+| `Player.gd` | `PlayerHero` | Loads normal rigged 3D human `res://assets/models/hero.glb` (`Xbot`) with looping `idle`/`walk`/`run` animations, `customize_appearance()` color hook, `SpringArm3D` camera, jump, energy pulse, and `Q` wave. |
 | `EMPProjectile.gd` | `EMPProjectile` | `Area3D` energy bolt fired by the hero. |
 | `Vehicle.gd` | `CyberVehicle` | `CharacterBody3D` sunlit Eco-Cruiser with nitro boost and steering. |
 | `EnergyRing.gd` | `EnergyRing` | `Area3D` golden solar energy ring that charges the clean energy grid when collected. |

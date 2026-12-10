@@ -29,7 +29,7 @@
 
 ### Target 3 — Visual, Audio & Minimap Polish
 - Add a top-down **Minimap / Radar** in `HUD.gd` showing Solar Rings and Eco-Cruiser location.
-- Add synthesized Web/Godot sound effects (jetpack hum, ring chime, Eco-Cruiser boost, button clicks).
+- Add synthesized Web/Godot sound effects (jump, ring chime, Eco-Cruiser boost, button clicks).
 - Replace Eco-Cruiser procedural mesh with a sleek `.glb` vehicle model.
 
 ### Target 4 — Windows Intel PC Packaging & Final Demo Prep (Before Dec 15)

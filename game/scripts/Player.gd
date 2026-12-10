@@ -7,20 +7,17 @@ signal vehicle_toggle_requested()
 
 const WALK_SPEED := 10.5
 const SPRINT_SPEED := 16.5
-const JUMP_VELOCITY := 9.5
-const JETPACK_THRUST := 24.0
-const GRAVITY := 22.0
+const JUMP_VELOCITY := 10.8
+const GRAVITY := 24.0
 
 var max_hp := 100.0
 var hp := 100.0
-var jetpack_fuel := 100.0
-var is_using_jetpack := false
 var in_vehicle := false
 
 var fire_cooldown := 0.0
 var pulse_cooldown := 0.0
 var shots_fired_recent := 0.0
-var jetpack_time_recent := 0.0
+var air_time_recent := 0.0
 var yaw := 0.0
 var pitch := -0.28
 
@@ -28,7 +25,6 @@ var visual_root: Node3D
 var hero_model: Node3D
 var camera_pivot: Node3D
 var camera: Camera3D
-var thruster_flame: MeshInstance3D
 var anim_player: AnimationPlayer
 var current_anim := ""
 
@@ -70,23 +66,6 @@ func _build_visuals() -> void:
 			_play_anim("idle")
 	else:
 		push_warning("Could not load res://assets/models/hero.glb")
-
-	# Jetpack thruster flame behind torso
-	thruster_flame = MeshInstance3D.new()
-	var f_cone := CylinderMesh.new()
-	f_cone.top_radius = 0.16
-	f_cone.bottom_radius = 0.02
-	f_cone.height = 0.75
-	thruster_flame.mesh = f_cone
-	var flame_mat := StandardMaterial3D.new()
-	flame_mat.albedo_color = Color(0.2, 0.85, 1.0)
-	flame_mat.emission_enabled = true
-	flame_mat.emission = Color(0.2, 0.85, 1.0)
-	flame_mat.emission_energy_multiplier = 2.8
-	thruster_flame.material_override = flame_mat
-	thruster_flame.position = Vector3(0.0, 0.8, 0.38)
-	thruster_flame.visible = false
-	visual_root.add_child(thruster_flame)
 
 
 func _find_animation_player(node: Node) -> AnimationPlayer:
@@ -159,7 +138,7 @@ func _physics_process(delta: float) -> void:
 	fire_cooldown = max(0.0, fire_cooldown - delta)
 	pulse_cooldown = max(0.0, pulse_cooldown - delta)
 	shots_fired_recent = max(0.0, shots_fired_recent - delta * 0.8)
-	jetpack_time_recent = max(0.0, jetpack_time_recent - delta * 0.5)
+	air_time_recent = max(0.0, air_time_recent - delta * 0.5)
 
 	if Input.is_action_just_pressed("reset_camera"):
 		yaw = visual_root.rotation.y
@@ -172,7 +151,6 @@ func _physics_process(delta: float) -> void:
 
 	if in_vehicle:
 		visible = false
-		thruster_flame.visible = false
 		return
 
 	visible = true
@@ -189,23 +167,13 @@ func _physics_process(delta: float) -> void:
 		var target_angle := atan2(-dir.x, -dir.z)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_angle, delta * 12.0)
 
-	# Jump & Jetpack
+	# Jump
 	if is_on_floor():
-		jetpack_fuel = min(100.0, jetpack_fuel + delta * 35.0)
-		is_using_jetpack = false
 		if Input.is_action_just_pressed("jump_jetpack"):
 			velocity.y = JUMP_VELOCITY
 	else:
-		if Input.is_action_pressed("jump_jetpack") and jetpack_fuel > 2.0:
-			is_using_jetpack = true
-			jetpack_fuel = max(0.0, jetpack_fuel - delta * 36.0)
-			jetpack_time_recent = min(1.0, jetpack_time_recent + delta * 1.4)
-			velocity.y = min(11.0, velocity.y + JETPACK_THRUST * delta)
-		else:
-			is_using_jetpack = false
-			velocity.y -= GRAVITY * delta
-
-	thruster_flame.visible = is_using_jetpack
+		air_time_recent = min(1.0, air_time_recent + delta * 1.2)
+		velocity.y -= GRAVITY * delta
 
 	# Drive skeletal animations (idle / walk / run) on normal human model
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()

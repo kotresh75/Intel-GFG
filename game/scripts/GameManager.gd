@@ -135,7 +135,7 @@ func _process(delta: float) -> void:
 		ai_tick_timer = 0.0
 		_send_ai_telemetry(active_pos, active_vel)
 
-	var fuel := vehicle.boost_fuel if player.in_vehicle else player.jetpack_fuel
+	var fuel := vehicle.boost_fuel if player.in_vehicle else 100.0
 	hud.update_player_stats(player.hp, fuel, player.in_vehicle, player.pulse_cooldown)
 	hud.update_mission(rings_collected, grid_charge, score)
 	hud.update_ai_telemetry(ai_enabled, ov_connected, last_ai_data)
@@ -145,13 +145,13 @@ func _send_ai_telemetry(pos: Vector3, vel: Vector3) -> void:
 	if not ai_enabled or not ov_connected:
 		return
 	var speed_norm := clampf(vel.length() / 40.0, 0.0, 1.0)
-	var jet_ratio := clampf(player.jetpack_time_recent, 0.0, 1.0)
+	var air_ratio := clampf(player.air_time_recent, 0.0, 1.0)
 	var veh_ratio := 1.0 if player.in_vehicle else 0.0
 	var fire_norm := clampf(player.shots_fired_recent / 5.0, 0.0, 1.0)
 	var nearest_ring := _get_nearest_ring(pos)
 	var ring_prox := clampf(1.0 - (pos.distance_to(nearest_ring) / 60.0), 0.0, 1.0)
 
-	var features: Array[float] = [speed_norm, jet_ratio, veh_ratio, fire_norm, explore_focus_recent, ring_prox]
+	var features: Array[float] = [speed_norm, air_ratio, veh_ratio, fire_norm, explore_focus_recent, ring_prox]
 	var charge_norm := clampf(grid_charge / 100.0, 0.0, 1.0)
 	var rel_x := clampf(pos.x / 100.0, -1.0, 1.0)
 	var rel_z := clampf(pos.z / 100.0, -1.0, 1.0)
