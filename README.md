@@ -22,11 +22,12 @@ intel/
 │   └── models/                            # Trained ONNX, OpenVINO IR & training_metrics.json
 ├── game/
 │   ├── project.godot                      # Godot 4.3 project & Input Map
+│   ├── assets/models/hero.glb             # Rigged 3D human character (Idle/Walk/Run)
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
 │       ├── TextureUtils.gd                # Procedural FastNoiseLite PBR & facade textures
 │       ├── CityBuilder.gd                 # Procedural sunlit eco-city, trees, parks & roads
-│       ├── Player.gd                      # Funny animated human hero, propeller cap, jetpack
+│       ├── Player.gd                      # Rigged 3D human hero, skeletal anims & jetpack
 │       ├── Vehicle.gd                     # Eco-Cruiser driving & boost
 │       ├── EnergyRing.gd                  # Collectible golden solar energy rings
 │       ├── EMPProjectile.gd               # Player energy projectiles
