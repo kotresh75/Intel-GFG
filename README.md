@@ -23,7 +23,7 @@ intel/
 │   └── models/                            # Trained ONNX, OpenVINO IR & training_metrics.json
 ├── game/
 │   ├── project.godot                      # Godot 4.3 project & Input Map
-│   ├── assets/models/hero.glb             # Rigged 3D human character (Idle/Walk/Run)
+│   ├── assets/models/hero.glb             # Rigged 3D human character (Idle/Run/Jump/Fall)
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
 │       ├── TextureUtils.gd                # Procedural FastNoiseLite PBR & facade textures

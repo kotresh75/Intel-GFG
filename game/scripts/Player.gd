@@ -57,14 +57,18 @@ func _build_visuals() -> void:
 		hero_model.scale = Vector3.ONE * 1.05
 		hero_model.rotation.y = PI
 		visual_root.add_child(hero_model)
-		customize_appearance(Color(0.16, 0.58, 0.52), Color(0.92, 0.90, 0.85))
 		anim_player = _find_animation_player(hero_model)
 		if anim_player:
-			for anim_name in anim_player.get_animation_list():
-				var anim := anim_player.get_animation(anim_name)
-				if anim:
-					anim.loop_mode = Animation.LOOP_LINEAR
-			_play_anim("idle")
+			for anim_name in ["Idle", "Run", "Fall"]:
+				if anim_player.has_animation(anim_name):
+					var anim := anim_player.get_animation(anim_name)
+					if anim:
+						anim.loop_mode = Animation.LOOP_LINEAR
+			if anim_player.has_animation("Jump"):
+				var j_anim := anim_player.get_animation("Jump")
+				if j_anim:
+					j_anim.loop_mode = Animation.LOOP_NONE
+			_play_anim("Idle")
 	else:
 		push_warning("Could not load res://assets/models/hero.glb")
 
@@ -79,23 +83,15 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-func _play_anim(anim_name: String) -> void:
-	if not anim_player or current_anim == anim_name:
-		return
-	if anim_player.has_animation(anim_name):
-		anim_player.speed_scale = 1.0
-		anim_player.play(anim_name, 0.12)
-		current_anim = anim_name
-
-
-func _play_jump_pose() -> void:
+func _play_anim(anim_name: String, speed: float = 1.0) -> void:
 	if not anim_player:
 		return
-	if current_anim != "jump" and anim_player.has_animation("run"):
-		anim_player.play("run", 0.08)
-		anim_player.seek(0.16, true)
-		anim_player.pause()
-		current_anim = "jump"
+	anim_player.speed_scale = speed
+	if current_anim == anim_name:
+		return
+	if anim_player.has_animation(anim_name):
+		anim_player.play(anim_name, 0.12)
+		current_anim = anim_name
 
 
 func customize_appearance(primary_col: Color, joint_col: Color) -> void:
@@ -211,16 +207,18 @@ func _physics_process(delta: float) -> void:
 		var target_tilt := clampf(velocity.y * 0.018, -0.2, 0.2) if not grounded else 0.0
 		hero_model.rotation.x = lerpf(hero_model.rotation.x, target_tilt, delta * 10.0)
 
-	# Drive skeletal animations (idle / walk / run / athletic jump leap pose)
+	# Drive real skeletal animations (Idle / Run / Jump / Fall)
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	if not grounded:
-		_play_jump_pose()
-	elif horiz_speed > 11.5:
-		_play_anim("run")
+		if velocity.y > 0.5:
+			_play_anim("Jump", 1.0)
+		else:
+			_play_anim("Fall", 1.0)
 	elif horiz_speed > 1.0:
-		_play_anim("walk")
+		var run_speed := clampf(horiz_speed / WALK_SPEED, 0.75, 1.35)
+		_play_anim("Run", run_speed)
 	else:
-		_play_anim("idle")
+		_play_anim("Idle", 1.0)
 
 	# EMP Blaster
 	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0:
