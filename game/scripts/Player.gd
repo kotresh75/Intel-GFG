@@ -40,8 +40,8 @@ const CHARACTERS := {
 		"idle": "idle",
 		"walk": "walk",
 		"run": "run",
-		"jump": "",
-		"fall": "",
+		"jump": "jump",
+		"fall": "jump",
 	},
 	"bot": {
 		"name": "Echo-Bot",
@@ -122,6 +122,8 @@ func set_character(char_id: String) -> void:
 					if anim:
 						anim.loop_mode = Animation.LOOP_LINEAR
 			var j_name := str(cfg["jump"])
+			if j_name == "jump" and not anim_player.has_animation("jump"):
+				_inject_atlas_jump_animation(anim_player, hero_model)
 			if j_name != "" and anim_player.has_animation(j_name):
 				var j_anim := anim_player.get_animation(j_name)
 				if j_anim:
@@ -139,6 +141,55 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 		if found:
 			return found
 	return null
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found:
+			return found
+	return null
+
+
+func _inject_atlas_jump_animation(ap: AnimationPlayer, model_root: Node) -> void:
+	var skel := _find_skeleton(model_root)
+	if not skel:
+		return
+	var root_node := ap.get_node(ap.root_node)
+	var skel_path := str(root_node.get_path_to(skel))
+	var anim := Animation.new()
+	anim.length = 0.65
+	anim.loop_mode = Animation.LOOP_NONE
+
+	# Bone keyframes: [bone_name, [[time, euler_deg], ...]]
+	var bone_keys := [
+		["mixamorig:Spine", [[0.0, Vector3(12, 0, 0)], [0.22, Vector3(18, 0, 0)], [0.65, Vector3(8, 0, 0)]]],
+		["mixamorig:LeftUpLeg", [[0.0, Vector3(-25, 0, 0)], [0.22, Vector3(-68, 0, 0)], [0.65, Vector3(-18, 0, 0)]]],
+		["mixamorig:LeftLeg", [[0.0, Vector3(45, 0, 0)], [0.22, Vector3(88, 0, 0)], [0.65, Vector3(22, 0, 0)]]],
+		["mixamorig:RightUpLeg", [[0.0, Vector3(18, 0, 0)], [0.22, Vector3(-35, 0, 0)], [0.65, Vector3(-12, 0, 0)]]],
+		["mixamorig:RightLeg", [[0.0, Vector3(20, 0, 0)], [0.22, Vector3(58, 0, 0)], [0.65, Vector3(18, 0, 0)]]],
+		["mixamorig:LeftArm", [[0.0, Vector3(-25, 0, -25)], [0.22, Vector3(-115, 0, -35)], [0.65, Vector3(-45, 0, -20)]]],
+		["mixamorig:RightArm", [[0.0, Vector3(-25, 0, 25)], [0.22, Vector3(-115, 0, 35)], [0.65, Vector3(-45, 0, 20)]]],
+	]
+
+	for entry in bone_keys:
+		var bone_name: String = entry[0]
+		var bone_idx := skel.find_bone(bone_name)
+		if bone_idx == -1:
+			continue
+		var rest_q := skel.get_bone_rest(bone_idx).basis.get_rotation_quaternion()
+		var t_idx := anim.add_track(Animation.TYPE_ROTATION_3D)
+		anim.track_set_path(t_idx, NodePath(skel_path + ":" + bone_name))
+		for kf in entry[1]:
+			var euler_rad := Vector3(deg_to_rad(kf[1].x), deg_to_rad(kf[1].y), deg_to_rad(kf[1].z))
+			var q := rest_q * Quaternion.from_euler(euler_rad)
+			anim.rotation_track_insert_key(t_idx, float(kf[0]), q)
+
+	var lib := ap.get_animation_library("")
+	if lib:
+		lib.add_animation("jump", anim)
 
 
 func _play_anim(anim_name: String, speed: float = 1.0) -> void:
