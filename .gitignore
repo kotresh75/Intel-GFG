@@ -1,0 +1,15 @@
+# Python & OpenVINO
+.venv/
+__pycache__/
+*.py[cod]
+ai_server/ov_cache/
+
+# Godot 4 binaries & local import cache
+tools/
+game/.godot/
+*.exe
+*.pck
+
+# OS / Editor
+.DS_Store
+*.log
