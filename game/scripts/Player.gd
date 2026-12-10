@@ -27,6 +27,7 @@ var camera_pivot: Node3D
 var camera: Camera3D
 var anim_player: AnimationPlayer
 var current_anim := ""
+var was_on_floor := true
 
 
 func _ready() -> void:
@@ -109,15 +110,18 @@ func _apply_colors_recursive(node: Node, primary_col: Color, joint_col: Color) -
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
-	camera_pivot.position = Vector3(0.0, 1.7, 0.0)
+	camera_pivot.position = Vector3(0.0, 1.75, 0.0)
 	add_child(camera_pivot)
 
 	var spring := SpringArm3D.new()
-	spring.spring_length = 7.5
+	spring.spring_length = 5.2
+	spring.margin = 0.25
 	spring.collision_mask = 1
 	camera_pivot.add_child(spring)
 
 	camera = Camera3D.new()
+	camera.position = Vector3(0.55, 0.2, 0.0)
+	camera.fov = 68.0
 	camera.current = true
 	camera.far = 260.0
 	spring.add_child(camera)
@@ -125,12 +129,15 @@ func _build_camera() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
-		yaw -= event.relative.x * 0.003
-		pitch = clamp(pitch - event.relative.y * 0.0025, -0.85, 0.35)
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
-			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-		else:
+		yaw -= event.relative.x * 0.0032
+		pitch = clamp(pitch - event.relative.y * 0.0026, -0.75, 0.35)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+				Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+			else:
+				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+		elif event.button_index == MOUSE_BUTTON_LEFT and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
@@ -140,9 +147,15 @@ func _physics_process(delta: float) -> void:
 	shots_fired_recent = max(0.0, shots_fired_recent - delta * 0.8)
 	air_time_recent = max(0.0, air_time_recent - delta * 0.5)
 
+	# Allow Arrow Left/Right camera orbit on trackpad
+	if Input.is_key_pressed(KEY_LEFT):
+		yaw += delta * 2.2
+	if Input.is_key_pressed(KEY_RIGHT):
+		yaw -= delta * 2.2
+
 	if Input.is_action_just_pressed("reset_camera"):
 		yaw = visual_root.rotation.y
-		pitch = -0.28
+		pitch = -0.22
 
 	camera_pivot.rotation = Vector3(pitch, yaw, 0.0)
 
@@ -167,17 +180,31 @@ func _physics_process(delta: float) -> void:
 		var target_angle := atan2(-dir.x, -dir.z)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_angle, delta * 12.0)
 
-	# Jump
-	if is_on_floor():
+	# Jump & Landing animation
+	var grounded := is_on_floor()
+	if grounded:
+		if not was_on_floor and hero_model:
+			hero_model.scale = Vector3(1.12, 0.90, 1.12)
 		if Input.is_action_just_pressed("jump_jetpack"):
 			velocity.y = JUMP_VELOCITY
+			if hero_model:
+				hero_model.scale = Vector3(0.92, 1.16, 0.92)
 	else:
 		air_time_recent = min(1.0, air_time_recent + delta * 1.2)
 		velocity.y -= GRAVITY * delta
+	was_on_floor = grounded
 
-	# Drive skeletal animations (idle / walk / run) on normal human model
+	# Smoothly restore hero scale & apply airborne jump pose/tilt
+	if hero_model:
+		hero_model.scale = hero_model.scale.lerp(Vector3.ONE * 1.05, delta * 10.0)
+		var target_tilt := clampf(velocity.y * 0.018, -0.2, 0.2) if not grounded else 0.0
+		hero_model.rotation.x = lerpf(hero_model.rotation.x, target_tilt, delta * 10.0)
+
+	# Drive skeletal animations (idle / walk / run / jump pose)
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
-	if horiz_speed > 11.5:
+	if not grounded:
+		_play_anim("sneak_pose")
+	elif horiz_speed > 11.5:
 		_play_anim("run")
 	elif horiz_speed > 1.0:
 		_play_anim("walk")

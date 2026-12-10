@@ -52,8 +52,9 @@ intel/
 | `W A S D` | Move on foot / Drive & steer Eco-Cruiser |
 | `Space` | Jump |
 | `Shift` | Sprint (on foot) / Nitro Boost (in vehicle) |
-| `Left Mouse` | Fire Energy Pulse (on foot) |
+| `Left Mouse` | Fire Energy Pulse (captures mouse look) |
 | `Right Mouse` | Toggle Mouse-Look Camera Capture |
+| `Left / Right Arrow` | Orbit 3rd-Person Camera (trackpad-friendly) |
 | `E` | Enter / Exit Eco-Cruiser (when nearby) |
 | `Q` | Discharge Solar Energy Wave |
 | `C` | Center / Reset Camera Behind Hero |
