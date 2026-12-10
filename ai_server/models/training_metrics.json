@@ -1,0 +1,13 @@
+{
+  "playstyle_model": {
+    "train_loss": 0.0047,
+    "train_acc": 1.0,
+    "val_acc": 1.0,
+    "samples": 4000
+  },
+  "squad_tactics_model": {
+    "val_mse": 0.00118,
+    "val_mae": 0.0271,
+    "samples": 4000
+  }
+}

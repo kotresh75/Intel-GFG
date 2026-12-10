@@ -11,10 +11,10 @@
 			</output>
 		</layer>
 		<layer id="1" name="Transpose_1990_compressed" type="Const" version="opset1">
-			<data element_type="f16" shape="8, 6" offset="0" size="96" />
+			<data element_type="f16" shape="16, 6" offset="0" size="192" />
 			<output>
 				<port id="0" precision="FP16">
-					<dim>8</dim>
+					<dim>16</dim>
 					<dim>6</dim>
 				</port>
 			</output>
@@ -26,13 +26,13 @@
 			</rt_info>
 			<input>
 				<port id="0" precision="FP16">
-					<dim>8</dim>
+					<dim>16</dim>
 					<dim>6</dim>
 				</port>
 			</input>
 			<output>
 				<port id="1" precision="FP32">
-					<dim>8</dim>
+					<dim>16</dim>
 					<dim>6</dim>
 				</port>
 			</output>
@@ -45,27 +45,27 @@
 					<dim>6</dim>
 				</port>
 				<port id="1" precision="FP32">
-					<dim>8</dim>
+					<dim>16</dim>
 					<dim>6</dim>
 				</port>
 			</input>
 			<output>
 				<port id="2" precision="FP32" names="h1_lin">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</output>
 		</layer>
-		<layer id="4" name="Constant_2353_compressed" type="Const" version="opset1">
-			<data element_type="f16" shape="1, 8" offset="96" size="16" />
+		<layer id="4" name="B1_compressed" type="Const" version="opset1">
+			<data element_type="f16" shape="1, 16" offset="192" size="32" />
 			<output>
-				<port id="0" precision="FP16">
+				<port id="0" precision="FP16" names="B1">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</output>
 		</layer>
-		<layer id="5" name="Constant_2353" type="Convert" version="opset1">
+		<layer id="5" name="B1" type="Convert" version="opset1">
 			<data destination_type="f32" />
 			<rt_info>
 				<attribute name="decompression" version="0" />
@@ -73,13 +73,13 @@
 			<input>
 				<port id="0" precision="FP16">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</input>
 			<output>
 				<port id="1" precision="FP32">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</output>
 		</layer>
@@ -88,17 +88,17 @@
 			<input>
 				<port id="0" precision="FP32">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 				<port id="1" precision="FP32">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</input>
 			<output>
 				<port id="2" precision="FP32" names="h1_bias">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</output>
 		</layer>
@@ -106,22 +106,22 @@
 			<input>
 				<port id="0" precision="FP32">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</input>
 			<output>
 				<port id="1" precision="FP32" names="h1">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</output>
 		</layer>
 		<layer id="8" name="Transpose_1995_compressed" type="Const" version="opset1">
-			<data element_type="f16" shape="4, 8" offset="112" size="64" />
+			<data element_type="f16" shape="4, 16" offset="224" size="128" />
 			<output>
 				<port id="0" precision="FP16">
 					<dim>4</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</output>
 		</layer>
@@ -133,13 +133,13 @@
 			<input>
 				<port id="0" precision="FP16">
 					<dim>4</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</input>
 			<output>
 				<port id="1" precision="FP32">
 					<dim>4</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</output>
 		</layer>
@@ -148,11 +148,11 @@
 			<input>
 				<port id="0" precision="FP32">
 					<dim>1</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 				<port id="1" precision="FP32">
 					<dim>4</dim>
-					<dim>8</dim>
+					<dim>16</dim>
 				</port>
 			</input>
 			<output>
@@ -162,16 +162,16 @@
 				</port>
 			</output>
 		</layer>
-		<layer id="11" name="Constant_2354_compressed" type="Const" version="opset1">
-			<data element_type="f16" shape="1, 4" offset="176" size="8" />
+		<layer id="11" name="B2_compressed" type="Const" version="opset1">
+			<data element_type="f16" shape="1, 4" offset="352" size="8" />
 			<output>
-				<port id="0" precision="FP16">
+				<port id="0" precision="FP16" names="B2">
 					<dim>1</dim>
 					<dim>4</dim>
 				</port>
 			</output>
 		</layer>
-		<layer id="12" name="Constant_2354" type="Convert" version="opset1">
+		<layer id="12" name="B2" type="Convert" version="opset1">
 			<data destination_type="f32" />
 			<rt_info>
 				<attribute name="decompression" version="0" />

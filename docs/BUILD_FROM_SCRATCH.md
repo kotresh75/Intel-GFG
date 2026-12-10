@@ -35,21 +35,21 @@ pip install openvino fastapi "uvicorn[standard]" numpy onnx
 ```
 *(Or simply run `setup_windows.bat`.)*
 
-### 2.2 Build the Dual ONNX + OpenVINO IR Models (`ai_server/build_models.py`)
-We construct two 2-layer MLP networks in ONNX (`MatMul -> Add -> Relu -> MatMul -> Add -> Softmax/Sigmoid`), validate them with `onnx.checker`, and convert them to OpenVINO IR (`.xml` + `.bin`) with `ov.convert_model` and `ov.save_model`:
+### 2.2 Train & Export the Dual ONNX + OpenVINO IR Models (`ai_server/train_models.py`)
+We train two 2-layer MLP networks using mini-batch gradient descent on a 4,000-sample simulated gameplay telemetry dataset (80/20 train/validation split), log metrics to `ai_server/models/training_metrics.json`, validate with `onnx.checker`, and convert them to OpenVINO IR (`.xml` + `.bin`) with `ov.convert_model` and `ov.save_model`:
 
-1. **`playstyle_model`**
-   - Input `features`: `float32[1, 6]` = `[speed_norm, jetpack_ratio, vehicle_ratio, fire_rate_norm, rescue_focus, bot_proximity]`
+1. **`playstyle_model`** (`val_acc = 1.0`, `train_loss = 0.0047`)
+   - Input `features`: `float32[1, 6]` = `[speed_norm, jetpack_ratio, vehicle_ratio, fire_rate_norm, explore_focus, ring_proximity]`
    - Output `playstyle_probs`: `float32[1, 4]` (`Softmax`) = `[SPEEDSTER, AERIAL_ACE, BRAWLER, GUARDIAN]`
-2. **`squad_tactics_model`**
-   - Input `state`: `float32[1, 10]` = `[playstyle_probs(4), chaos, bots_norm, rel_x, rel_z, beacon_dist, hp_norm]`
+2. **`squad_tactics_model`** (`val_mse = 0.00118`, `val_mae = 0.0271`)
+   - Input `state`: `float32[1, 10]` = `[playstyle_probs(4), chaos, bots_norm, rel_x, rel_z, ring_dist, hp_norm]`
    - Output `tactics`: `float32[1, 5]` (`Sigmoid`) = `[intercept, flank, ambush_beacon, swarm, hazard_intensity]`
 
-Run the generator:
+Run the trainer:
 ```bash
-.venv/bin/python ai_server/build_models.py
+.venv/bin/python ai_server/train_models.py
 ```
-This writes `playstyle_model.onnx/.xml/.bin` and `squad_tactics_model.onnx/.xml/.bin` inside `ai_server/models/`.
+This writes `playstyle_model.onnx/.xml/.bin`, `squad_tactics_model.onnx/.xml/.bin`, and `training_metrics.json` inside `ai_server/models/`.
 
 ### 2.3 Run & Verify the FastAPI WebSocket Server (`ai_server/server.py`)
 `ai_server/server.py` compiles both IR models with `CACHE_DIR="ai_server/ov_cache"`, prefers `NPU` -> `GPU` (with `INFERENCE_PRECISION_HINT="f32"` and automatic `CPU` fallback if GPU kernel compilation fails), and exposes:
@@ -80,6 +80,7 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
 ### 3.3 Script Architecture (`game/scripts/`)
 | Script | Class Name | Responsibility |
 | :--- | :--- | :--- |
+| `TextureUtils.gd` | `TextureUtils` | Generates seamless `FastNoiseLite` PBR textures (grass, stone roads, bark, leaves) and architectural window-grid facades. |
 | `CityBuilder.gd` | `CityBuilder` | Builds the sunlit 220×220m green grass terrain, paved roads, natural eco-buildings with rooftop gardens, trees, stone perimeter fence, and `ring_points`. |
 | `Player.gd` | `PlayerHero` | 3rd-person `CharacterBody3D` hero with `SpringArm3D` camera, jump + rechargeable jetpack, energy pulse (`EMPProjectile`), and `Q` energy wave. |
 | `EMPProjectile.gd` | `EMPProjectile` | `Area3D` energy bolt fired by the hero. |

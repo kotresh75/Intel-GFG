@@ -13,14 +13,11 @@ func build_city() -> void:
 	_create_perimeter_fence()
 
 
-func _make_mat(albedo: Color, emission: Color = Color.BLACK, emission_energy: float = 0.0, roughness: float = 0.75) -> StandardMaterial3D:
+func _make_mat(albedo: Color, roughness: float = 0.75, metallic: float = 0.0) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = albedo
 	mat.roughness = roughness
-	if emission_energy > 0.0:
-		mat.emission_enabled = true
-		mat.emission = emission
-		mat.emission_energy_multiplier = emission_energy
+	mat.metallic = metallic
 	return mat
 
 
@@ -48,29 +45,43 @@ func _add_box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, with_c
 func _add_tree(pos: Vector3, trunk_mat: Material, leaf_mat: Material, scale_f: float = 1.0) -> void:
 	var trunk := MeshInstance3D.new()
 	var t_cyl := CylinderMesh.new()
-	t_cyl.top_radius = 0.25 * scale_f
-	t_cyl.bottom_radius = 0.35 * scale_f
-	t_cyl.height = 2.6 * scale_f
+	t_cyl.top_radius = 0.22 * scale_f
+	t_cyl.bottom_radius = 0.36 * scale_f
+	t_cyl.height = 2.8 * scale_f
 	trunk.mesh = t_cyl
 	trunk.material_override = trunk_mat
-	trunk.position = pos + Vector3(0.0, 1.3 * scale_f, 0.0)
+	trunk.position = pos + Vector3(0.0, 1.4 * scale_f, 0.0)
 	add_child(trunk)
 
-	var canopy := MeshInstance3D.new()
-	var c_sphere := SphereMesh.new()
-	c_sphere.radius = 1.8 * scale_f
-	c_sphere.height = 3.2 * scale_f
-	canopy.mesh = c_sphere
-	canopy.material_override = leaf_mat
-	canopy.position = pos + Vector3(0.0, 3.3 * scale_f, 0.0)
-	add_child(canopy)
+	for offset_y in [3.2, 4.3]:
+		var canopy := MeshInstance3D.new()
+		var c_sphere := SphereMesh.new()
+		var rad := (1.9 if offset_y < 3.8 else 1.35) * scale_f
+		c_sphere.radius = rad
+		c_sphere.height = rad * 1.7
+		canopy.mesh = c_sphere
+		canopy.material_override = leaf_mat
+		canopy.position = pos + Vector3(0.0, offset_y * scale_f, 0.0)
+		add_child(canopy)
 
 
 func _create_ground_and_paths() -> void:
-	var grass_mat := _make_mat(Color(0.36, 0.66, 0.34), Color.BLACK, 0.0, 0.9)
+	var grass_mat := TextureUtils.make_noise_material(
+		Color(0.30, 0.60, 0.28),
+		Color(0.46, 0.74, 0.36),
+		0.12,
+		0.09,
+		0.92
+	)
 	_add_box(self, Vector3(0.0, -0.5, 0.0), Vector3(WORLD_HALF * 2.2, 1.0, WORLD_HALF * 2.2), grass_mat, true)
 
-	var road_mat := _make_mat(Color(0.84, 0.82, 0.76), Color.BLACK, 0.0, 0.85)
+	var road_mat := TextureUtils.make_noise_material(
+		Color(0.78, 0.76, 0.70),
+		Color(0.89, 0.87, 0.81),
+		0.25,
+		0.14,
+		0.84
+	)
 	for i in range(-3, 4):
 		var offset := float(i) * BLOCK_STEP
 		_add_box(self, Vector3(offset, 0.02, 0.0), Vector3(6.5, 0.04, WORLD_HALF * 1.95), road_mat, false)
@@ -81,16 +92,15 @@ func _create_blocks_and_trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
 
-	var wall_colors := [
-		Color(0.94, 0.93, 0.89),
-		Color(0.89, 0.84, 0.75),
-		Color(0.82, 0.88, 0.86),
+	var facade_mats := [
+		TextureUtils.make_facade_material(Color(0.94, 0.92, 0.87), Color(0.54, 0.78, 0.90)),
+		TextureUtils.make_facade_material(Color(0.88, 0.83, 0.74), Color(0.48, 0.74, 0.86)),
+		TextureUtils.make_facade_material(Color(0.84, 0.89, 0.86), Color(0.50, 0.78, 0.84)),
 	]
-	var roof_mat := _make_mat(Color(0.28, 0.58, 0.38), Color.BLACK, 0.0, 0.7)
-	var glass_mat := _make_mat(Color(0.55, 0.82, 0.95), Color.BLACK, 0.0, 0.15)
-	var plaza_mat := _make_mat(Color(0.9, 0.88, 0.82), Color.BLACK, 0.0, 0.8)
-	var trunk_mat := _make_mat(Color(0.45, 0.30, 0.18), Color.BLACK, 0.0, 0.9)
-	var leaf_mat := _make_mat(Color(0.24, 0.56, 0.26), Color.BLACK, 0.0, 0.85)
+	var roof_mat := TextureUtils.make_noise_material(Color(0.26, 0.56, 0.34), Color(0.36, 0.68, 0.40), 0.2, 0.1, 0.8)
+	var plaza_mat := TextureUtils.make_noise_material(Color(0.86, 0.84, 0.78), Color(0.94, 0.92, 0.87), 0.3, 0.12, 0.78)
+	var trunk_mat := TextureUtils.make_noise_material(Color(0.38, 0.24, 0.14), Color(0.52, 0.35, 0.22), 0.4, 0.15, 0.92)
+	var leaf_mat := TextureUtils.make_noise_material(Color(0.18, 0.48, 0.22), Color(0.34, 0.66, 0.28), 0.3, 0.12, 0.85)
 
 	for gx in range(-3, 3):
 		for gz in range(-3, 3):
@@ -105,26 +115,24 @@ func _create_blocks_and_trees() -> void:
 			if (gx + gz) % 3 == 0:
 				_add_box(self, Vector3(cx, 0.05, cz), Vector3(14.0, 0.1, 14.0), plaza_mat, true)
 				ring_points.append(Vector3(cx, 2.2, cz))
-				_add_tree(Vector3(cx - 7.5, 0.0, cz - 7.5), trunk_mat, leaf_mat, 1.1)
-				_add_tree(Vector3(cx + 7.5, 0.0, cz + 7.5), trunk_mat, leaf_mat, 1.0)
-				_add_tree(Vector3(cx - 7.5, 0.0, cz + 7.5), trunk_mat, leaf_mat, 0.9)
+				_add_tree(Vector3(cx - 7.5, 0.0, cz - 7.5), trunk_mat, leaf_mat, 1.15)
+				_add_tree(Vector3(cx + 7.5, 0.0, cz + 7.5), trunk_mat, leaf_mat, 1.05)
+				_add_tree(Vector3(cx - 7.5, 0.0, cz + 7.5), trunk_mat, leaf_mat, 0.95)
 				continue
 
 			var h := rng.randf_range(9.0, 24.0)
 			var w := rng.randf_range(10.5, 14.0)
 			var d := rng.randf_range(10.5, 14.0)
-			var bldg_mat := _make_mat(wall_colors[abs(gx + gz) % wall_colors.size()], Color.BLACK, 0.0, 0.55)
+			var bldg_mat: Material = facade_mats[abs(gx + gz) % facade_mats.size()]
 			_add_box(self, Vector3(cx, h * 0.5, cz), Vector3(w, h, d), bldg_mat, true)
 
 			_add_box(self, Vector3(cx, h + 0.2, cz), Vector3(w - 0.6, 0.4, d - 0.6), roof_mat, false)
-			_add_box(self, Vector3(cx, h * 0.55, cz), Vector3(w + 0.18, 1.2, d + 0.18), glass_mat, false)
-
 			_add_tree(Vector3(cx + w * 0.5 + 2.5, 0.0, cz), trunk_mat, leaf_mat, 0.95)
 			ring_points.append(Vector3(cx, h + 2.5, cz))
 
 
 func _create_perimeter_fence() -> void:
-	var stone_mat := _make_mat(Color(0.76, 0.74, 0.68), Color.BLACK, 0.0, 0.8)
+	var stone_mat := TextureUtils.make_noise_material(Color(0.70, 0.68, 0.62), Color(0.82, 0.80, 0.74), 0.25, 0.12, 0.85)
 	var half := WORLD_HALF
 	_add_box(self, Vector3(0.0, 2.0, -half), Vector3(half * 2.0, 4.0, 1.5), stone_mat, true)
 	_add_box(self, Vector3(0.0, 2.0, half), Vector3(half * 2.0, 4.0, 1.5), stone_mat, true)

@@ -16,13 +16,15 @@ intel/
 │   ├── keep-docs-updated/                 # Skill for maintaining README & build guide
 │   └── git-workflow/                      # Skill for clean Git commits & pushes to origin
 ├── ai_server/
-│   ├── build_models.py                    # Generates ONNX + OpenVINO IR (.xml/.bin) models
+│   ├── train_models.py                    # Trains MLPs on 4,000-sample dataset -> ONNX/IR
+│   ├── build_models.py                    # Quick model generator & OpenVINO smoke test
 │   ├── server.py                          # FastAPI + WebSocket (/infer, /health) server
-│   └── models/                            # Compiled playstyle & squad_tactics models
+│   └── models/                            # Trained ONNX, OpenVINO IR & training_metrics.json
 ├── game/
 │   ├── project.godot                      # Godot 4.3 project & Input Map
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
+│       ├── TextureUtils.gd                # Procedural FastNoiseLite PBR & facade textures
 │       ├── CityBuilder.gd                 # Procedural sunlit eco-city, trees, parks & roads
 │       ├── Player.gd                      # On-foot hero, jetpack, energy pulse
 │       ├── Vehicle.gd                     # Eco-Cruiser driving & boost
