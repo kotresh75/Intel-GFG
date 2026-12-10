@@ -5,6 +5,7 @@ signal resume_requested
 signal reset_pos_requested
 signal restart_requested
 signal toggle_ai_requested
+signal switch_character_requested
 signal quit_requested
 
 var stats_label: Label
@@ -79,7 +80,7 @@ func _build_ui() -> void:
 	var bot_panel := _make_panel(0.0, 1.0, 0.0, 1.0, 16, -110, 680, -16)
 	controls_label = Label.new()
 	controls_label.modulate = TEXT_DARK
-	controls_label.text = "WASD: Move/Drive | Space: Jump | Shift: Sprint/Boost | LMB: Pulse | RMB: Mouse Look\nE: Eco-Cruiser | Q: Energy Wave | C: Center Camera | R: Reset Pos | F5: Restart | Esc/P: Pause | Tab: AI"
+	controls_label.text = "WASD: Move/Drive | Space: Jump | Shift: Sprint/Boost | LMB: Pulse | RMB: Mouse Look\nE: Eco-Cruiser | Q: Wave | V: Switch Character | C: Camera | R: Reset | F5: Restart | Esc/P: Pause | Tab: AI"
 	bot_panel.add_child(controls_label)
 
 	# Pause overlay with soft dim backdrop
@@ -90,7 +91,7 @@ func _build_ui() -> void:
 	pause_backdrop.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(pause_backdrop)
 
-	pause_panel = _make_panel(0.5, 0.5, 0.5, 0.5, -170, -165, 170, 165)
+	pause_panel = _make_panel(0.5, 0.5, 0.5, 0.5, -170, -185, 170, 185)
 	pause_panel.visible = false
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	var p_box := VBoxContainer.new()
@@ -105,6 +106,7 @@ func _build_ui() -> void:
 
 	for btn_cfg in [
 		["Resume (Esc / P)", "resume"],
+		["Switch Character (V)", "switch_char"],
 		["Toggle OpenVINO AI (Tab)", "toggle_ai"],
 		["Reset Position (R)", "reset"],
 		["Restart World (F5)", "restart"],
@@ -116,6 +118,8 @@ func _build_ui() -> void:
 		btn.pressed.connect(func() -> void:
 			if action_name == "resume":
 				resume_requested.emit()
+			elif action_name == "switch_char":
+				switch_character_requested.emit()
 			elif action_name == "toggle_ai":
 				toggle_ai_requested.emit()
 			elif action_name == "reset":

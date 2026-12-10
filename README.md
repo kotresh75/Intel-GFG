@@ -23,7 +23,10 @@ intel/
 │   └── models/                            # Trained ONNX, OpenVINO IR & training_metrics.json
 ├── game/
 │   ├── project.godot                      # Godot 4.3 project & Input Map
-│   ├── assets/models/hero.glb             # Rigged 3D human character (Idle/Run/Jump/Fall)
+│   ├── assets/models/
+│   │   ├── hero.glb                       # Sophia character (Idle/Run/Jump/Fall)
+│   │   ├── xbot.glb                       # Atlas humanoid character (idle/walk/run)
+│   │   └── robot.glb                      # Echo-Bot character (Idle/Walking/Running/Jump)
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
 │       ├── TextureUtils.gd                # Procedural FastNoiseLite PBR & facade textures
@@ -57,6 +60,7 @@ intel/
 | `Left / Right Arrow` | Orbit 3rd-Person Camera (trackpad-friendly) |
 | `E` | Enter / Exit Eco-Cruiser (when nearby) |
 | `Q` | Discharge Solar Energy Wave |
+| `V` | Switch Playable Character (Sophia / Atlas / Echo-Bot) |
 | `C` | Center / Reset Camera Behind Hero |
 | `R` | Reset Position to Central Plaza |
 | `F5` | Restart World (Reset Score & Rings) |

@@ -75,14 +75,14 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
   - `move_forward` (`W`), `move_back` (`S`), `move_left` (`A`), `move_right` (`D`)
   - `jump_jetpack` (`Space`), `sprint` (`Shift`), `interact_vehicle` (`E`)
   - `pulse_wave` (`Q`), `toggle_ai` (`Tab`), `shoot` (`Left Mouse Button`)
-  - `reset_pos` (`R`), `reset_camera` (`C`), `restart_game` (`F5`), `pause_game` (`Esc` / `P`)
+  - `reset_pos` (`R`), `reset_camera` (`C`), `switch_character` (`V`), `restart_game` (`F5`), `pause_game` (`Esc` / `P`)
 
 ### 3.3 Script Architecture (`game/scripts/`)
 | Script | Class Name | Responsibility |
 | :--- | :--- | :--- |
 | `TextureUtils.gd` | `TextureUtils` | Generates seamless `FastNoiseLite` PBR textures (grass, stone roads, bark, leaves) and architectural window-grid facades. |
 | `CityBuilder.gd` | `CityBuilder` | Builds the sunlit 220×220m green grass terrain, paved roads, natural eco-buildings with rooftop gardens, trees, stone perimeter fence, and `ring_points`. |
-| `Player.gd` | `PlayerHero` | Loads rigged 3D character `res://assets/models/hero.glb` (GDQuest Sophia) with real `Idle`/`Run`/`Jump`/`Fall` skeletal animations, `customize_appearance()` color hook, over-the-shoulder `SpringArm3D` 3rd-person camera, jump, energy pulse, and `Q` wave. |
+| `Player.gd` | `PlayerHero` | Multi-character controller supporting `sophia` (`hero.glb`), `atlas` (`xbot.glb`), and `bot` (`robot.glb`) via `cycle_character()`/`set_character()`, skeletal `Idle`/`Walk`/`Run`/`Jump`/`Fall` animations, `customize_appearance()`, over-the-shoulder `SpringArm3D` 3rd-person camera, jump, energy pulse, and `Q` wave. |
 | `EMPProjectile.gd` | `EMPProjectile` | `Area3D` energy bolt fired by the hero. |
 | `Vehicle.gd` | `CyberVehicle` | `CharacterBody3D` sunlit Eco-Cruiser with nitro boost and steering. |
 | `EnergyRing.gd` | `EnergyRing` | `Area3D` golden solar energy ring that charges the clean energy grid when collected. |

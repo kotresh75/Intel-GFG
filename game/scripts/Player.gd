@@ -21,12 +21,48 @@ var air_time_recent := 0.0
 var yaw := 0.0
 var pitch := -0.28
 
+const CHARACTER_ORDER := ["sophia", "atlas", "bot"]
+const CHARACTERS := {
+	"sophia": {
+		"name": "Sophia",
+		"path": "res://assets/models/hero.glb",
+		"scale": 1.05,
+		"idle": "Idle",
+		"walk": "Run",
+		"run": "Run",
+		"jump": "Jump",
+		"fall": "Fall",
+	},
+	"atlas": {
+		"name": "Atlas",
+		"path": "res://assets/models/xbot.glb",
+		"scale": 1.05,
+		"idle": "idle",
+		"walk": "walk",
+		"run": "run",
+		"jump": "",
+		"fall": "",
+	},
+	"bot": {
+		"name": "Echo-Bot",
+		"path": "res://assets/models/robot.glb",
+		"scale": 0.42,
+		"idle": "Idle",
+		"walk": "Walking",
+		"run": "Running",
+		"jump": "Jump",
+		"fall": "Idle",
+	},
+}
+
 var visual_root: Node3D
 var hero_model: Node3D
 var camera_pivot: Node3D
 var camera: Camera3D
 var anim_player: AnimationPlayer
 var current_anim := ""
+var current_char_id := "sophia"
+var base_scale := 1.05
 var was_on_floor := true
 
 
@@ -50,27 +86,49 @@ func _build_collision() -> void:
 func _build_visuals() -> void:
 	visual_root = Node3D.new()
 	add_child(visual_root)
+	set_character(current_char_id)
 
-	var scene_res: PackedScene = load("res://assets/models/hero.glb")
+
+func cycle_character() -> String:
+	var idx := CHARACTER_ORDER.find(current_char_id)
+	var next_id: String = CHARACTER_ORDER[(idx + 1) % CHARACTER_ORDER.size()]
+	set_character(next_id)
+	return str(CHARACTERS[next_id]["name"])
+
+
+func set_character(char_id: String) -> void:
+	if not CHARACTERS.has(char_id):
+		return
+	current_char_id = char_id
+	current_anim = ""
+	if hero_model and is_instance_valid(hero_model):
+		hero_model.queue_free()
+		hero_model = null
+
+	var cfg: Dictionary = CHARACTERS[char_id]
+	base_scale = float(cfg["scale"])
+	var scene_res: PackedScene = load(str(cfg["path"]))
 	if scene_res:
 		hero_model = scene_res.instantiate()
-		hero_model.scale = Vector3.ONE * 1.05
+		hero_model.scale = Vector3.ONE * base_scale
 		hero_model.rotation.y = PI
 		visual_root.add_child(hero_model)
 		anim_player = _find_animation_player(hero_model)
 		if anim_player:
-			for anim_name in ["Idle", "Run", "Fall"]:
-				if anim_player.has_animation(anim_name):
-					var anim := anim_player.get_animation(anim_name)
+			for key in ["idle", "walk", "run", "fall"]:
+				var a_name := str(cfg[key])
+				if a_name != "" and anim_player.has_animation(a_name):
+					var anim := anim_player.get_animation(a_name)
 					if anim:
 						anim.loop_mode = Animation.LOOP_LINEAR
-			if anim_player.has_animation("Jump"):
-				var j_anim := anim_player.get_animation("Jump")
+			var j_name := str(cfg["jump"])
+			if j_name != "" and anim_player.has_animation(j_name):
+				var j_anim := anim_player.get_animation(j_name)
 				if j_anim:
 					j_anim.loop_mode = Animation.LOOP_NONE
-			_play_anim("Idle")
+			_play_anim(str(cfg["idle"]))
 	else:
-		push_warning("Could not load res://assets/models/hero.glb")
+		push_warning("Could not load character model: " + str(cfg["path"]))
 
 
 func _find_animation_player(node: Node) -> AnimationPlayer:
@@ -203,22 +261,34 @@ func _physics_process(delta: float) -> void:
 
 	# Smoothly restore hero scale & apply airborne jump pose/tilt
 	if hero_model:
-		hero_model.scale = hero_model.scale.lerp(Vector3.ONE * 1.05, delta * 10.0)
+		hero_model.scale = hero_model.scale.lerp(Vector3.ONE * base_scale, delta * 10.0)
 		var target_tilt := clampf(velocity.y * 0.018, -0.2, 0.2) if not grounded else 0.0
 		hero_model.rotation.x = lerpf(hero_model.rotation.x, target_tilt, delta * 10.0)
 
-	# Drive real skeletal animations (Idle / Run / Jump / Fall)
+	# Drive real skeletal animations per active character
+	var cfg: Dictionary = CHARACTERS[current_char_id]
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	if not grounded:
-		if velocity.y > 0.5:
-			_play_anim("Jump", 1.0)
+		var j_anim := str(cfg["jump"])
+		var f_anim := str(cfg["fall"])
+		if velocity.y > 0.5 and j_anim != "":
+			_play_anim(j_anim, 1.0)
+		elif f_anim != "":
+			_play_anim(f_anim, 1.0)
 		else:
-			_play_anim("Fall", 1.0)
+			var r_anim := str(cfg["run"])
+			if anim_player and r_anim != "" and anim_player.has_animation(r_anim) and current_anim != "__leap__":
+				anim_player.play(r_anim, 0.08)
+				anim_player.seek(0.16, true)
+				anim_player.pause()
+				current_anim = "__leap__"
+	elif horiz_speed > 11.5:
+		_play_anim(str(cfg["run"]), 1.15)
 	elif horiz_speed > 1.0:
-		var run_speed := clampf(horiz_speed / WALK_SPEED, 0.75, 1.35)
-		_play_anim("Run", run_speed)
+		var walk_spd := clampf(horiz_speed / WALK_SPEED, 0.75, 1.15)
+		_play_anim(str(cfg["walk"]), walk_spd)
 	else:
-		_play_anim("Idle", 1.0)
+		_play_anim(str(cfg["idle"]), 1.0)
 
 	# EMP Blaster
 	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0:

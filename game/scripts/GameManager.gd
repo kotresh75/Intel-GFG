@@ -85,6 +85,7 @@ func _setup_hud_and_ai() -> void:
 
 	hud = CyberHUD.new()
 	hud.resume_requested.connect(_toggle_pause)
+	hud.switch_character_requested.connect(_on_switch_character)
 	hud.toggle_ai_requested.connect(_on_toggle_ai_from_menu)
 	hud.reset_pos_requested.connect(_reset_positions)
 	hud.restart_requested.connect(_restart_world)
@@ -109,6 +110,8 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("reset_pos"):
 		_reset_positions()
+	if Input.is_action_just_pressed("switch_character"):
+		_on_switch_character()
 
 	if get_tree().paused:
 		return
@@ -204,6 +207,12 @@ func _on_energy_collected(ring: EnergyRing) -> void:
 	elif ai_enabled and style == "SPEEDSTER":
 		candidate.y = 2.0
 	ring.position = candidate
+
+
+func _on_switch_character() -> void:
+	var char_name := player.cycle_character()
+	hud.show_banner("CHARACTER: " + char_name.to_upper())
+	banner_timer = 2.0
 
 
 func _on_toggle_ai_from_menu() -> void:
