@@ -13,6 +13,7 @@
 - [x] Normal rigged human character (`hero.glb` / `Xbot`) with `idle` / `walk` / `run` animations + `customize_appearance()` hook
 - [x] Eco-Cruiser vehicle (`Vehicle.gd`), Solar Energy Rings (`EnergyRing.gd`), light frosted-glass HUD (`HUD.gd`)
 - [x] Controls (`R` reset pos, `C` center camera, `F5` restart, `Esc`/`P` pause menu, `Tab` OpenVINO toggle)
+- [x] Real 3D rigged FPS arms & hands (`fps_arms.glb` from `zees-games/zee-gs-weapons`)
 - [x] Smooth non-boxy `CapsuleMesh` FPS arm/hand, removed left-hand phone, sculpted bevelled combat knife (`5`), and Right-Click Scope/ADS (`1` Rifle & `3` Sniper Railgun)
 - [x] Removed floating gun bar; added 1st-person FPS right/left hands, left-hand tactical AI phone, and `5` Tactical Blade melee weapon
 - [x] Upgraded to realistic FPS weapon models (`fps-asset-kit`: Assault Rifle, Pump Shotgun, Sniper Railgun, Heavy Launcher) + spinning brass/red shell casing ejection

@@ -320,32 +320,13 @@ func _build_fps_viewmodel() -> void:
 	fps_gun_root.position = Vector3(0.24, -0.22, -0.44)
 	camera.add_child(fps_gun_root)
 
-	# Smooth organic CapsuleMesh forearm & rounded hand (non-boxy)
-	var sleeve_mat := StandardMaterial3D.new()
-	sleeve_mat.albedo_color = Color(0.18, 0.22, 0.28)
-	sleeve_mat.roughness = 0.72
-	var skin_mat := StandardMaterial3D.new()
-	skin_mat.albedo_color = Color(0.88, 0.70, 0.56)
-	skin_mat.roughness = 0.62
-
-	var r_arm := MeshInstance3D.new()
-	var ra_cap := CapsuleMesh.new()
-	ra_cap.radius = 0.042
-	ra_cap.height = 0.30
-	r_arm.mesh = ra_cap
-	r_arm.material_override = sleeve_mat
-	r_arm.position = Vector3(0.03, -0.10, 0.16)
-	r_arm.rotation_degrees = Vector3(78, -10, 0)
-	fps_gun_root.add_child(r_arm)
-
-	var r_hand := MeshInstance3D.new()
-	var rh_sph := SphereMesh.new()
-	rh_sph.radius = 0.042
-	rh_sph.height = 0.085
-	r_hand.mesh = rh_sph
-	r_hand.material_override = skin_mat
-	r_hand.position = Vector3(0.0, -0.05, 0.02)
-	fps_gun_root.add_child(r_hand)
+	# Real rigged 3D FPS arms & hands (.glb)
+	var arms_scene: PackedScene = load("res://assets/models/fps_arms.glb")
+	if arms_scene:
+		var arms := arms_scene.instantiate()
+		arms.position = Vector3(-0.18, 0.24, 0.22)
+		arms.scale = Vector3.ONE * 0.85
+		fps_gun_root.add_child(arms)
 
 	_swap_weapon_models()
 

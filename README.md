@@ -33,6 +33,7 @@ intel/
 │   │   ├── blaster.glb                    # 2: Combat Shotgun 3D model
 │   │   ├── weapon_railgun.glb             # 3: Quake Railgun 3D model
 │   │   ├── weapon_rocket.glb              # 4: Rocket Launcher 3D model
+│   │   ├── fps_arms.glb                   # Real rigged 3D FPS arms & hands
 │   │   ├── grenade.glb                    # 3D rocket/shock projectile model
 │   │   └── crate.glb                      # 3D arena supply crate cover
 │   ├── scenes/Main.tscn                   # Main 3D world scene
