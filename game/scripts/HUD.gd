@@ -129,7 +129,7 @@ func _build_ui() -> void:
 	var bot_panel := _make_panel(0.0, 1.0, 0.0, 1.0, 16, -110, 680, -16)
 	controls_label = Label.new()
 	controls_label.modulate = TEXT_DARK
-	controls_label.text = "WASD: Move/Drive | Space: Jump | Shift: Sprint/Boost | LMB: Fire | 1/2/3: Weapon | RMB: Look\nE: Eco-Cruiser | Q: Wave | V: Character | C: Camera | R: Reset | F5: Restart | Esc/P: Pause | Tab: AI"
+	controls_label.text = "WASD: Move/Drive | Space: Jump | Shift: Sprint/Boost | LMB: Fire | 1/2/3: Weapon | F: 1st/3rd POV\nE: Eco-Cruiser | Q: Wave | V: Character | C: Camera | R: Reset | F5: Restart | Esc/P: Pause | Tab: AI"
 	bot_panel.add_child(controls_label)
 
 	# Bottom-right Live AI Radar

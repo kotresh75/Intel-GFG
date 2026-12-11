@@ -41,6 +41,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _explode_rocket() -> void:
+	SoundFX.play(get_tree().current_scene, "explosion", -5.0)
 	var origin := global_position
 	for u in get_tree().get_nodes_in_group("squad_unit"):
 		if is_instance_valid(u) and u.has_method("take_damage"):

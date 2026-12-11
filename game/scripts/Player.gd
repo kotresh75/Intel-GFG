@@ -71,7 +71,12 @@ const CHARACTERS := {
 var visual_root: Node3D
 var hero_model: Node3D
 var camera_pivot: Node3D
+var spring_arm: SpringArm3D
 var camera: Camera3D
+var fps_gun_root: Node3D
+var fps_gun_accent_mat: StandardMaterial3D
+var first_person := true
+var recoil_offset := 0.0
 var anim_player: AnimationPlayer
 var current_anim := ""
 var current_char_id := "sophia"
@@ -285,33 +290,88 @@ func _apply_colors_recursive(node: Node, primary_col: Color, joint_col: Color) -
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
-	camera_pivot.position = Vector3(0.0, 1.75, 0.0)
+	camera_pivot.position = Vector3(0.0, 1.72, 0.0)
 	add_child(camera_pivot)
 
-	var spring := SpringArm3D.new()
-	spring.spring_length = 5.2
-	spring.margin = 0.25
-	spring.collision_mask = 1
-	camera_pivot.add_child(spring)
+	spring_arm = SpringArm3D.new()
+	spring_arm.spring_length = 0.0 if first_person else 5.2
+	spring_arm.margin = 0.25
+	spring_arm.collision_mask = 1
+	camera_pivot.add_child(spring_arm)
 
 	camera = Camera3D.new()
-	camera.position = Vector3(0.55, 0.2, 0.0)
-	camera.fov = 68.0
+	camera.position = Vector3.ZERO if first_person else Vector3(0.55, 0.2, 0.0)
+	camera.fov = 78.0 if first_person else 68.0
 	camera.current = true
 	camera.far = 260.0
-	spring.add_child(camera)
+	spring_arm.add_child(camera)
+
+	_build_fps_viewmodel()
+	_apply_pov_mode()
+
+
+func _build_fps_viewmodel() -> void:
+	fps_gun_root = Node3D.new()
+	fps_gun_root.position = Vector3(0.24, -0.20, -0.42)
+	camera.add_child(fps_gun_root)
+
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = Color(0.22, 0.26, 0.32)
+	body_mat.metallic = 0.7
+	body_mat.roughness = 0.25
+
+	fps_gun_accent_mat = StandardMaterial3D.new()
+	fps_gun_accent_mat.albedo_color = Color(0.15, 0.95, 1.0)
+	fps_gun_accent_mat.emission_enabled = true
+	fps_gun_accent_mat.emission = Color(0.15, 0.95, 1.0)
+	fps_gun_accent_mat.emission_energy_multiplier = 2.4
+
+	var barrel := MeshInstance3D.new()
+	var b_box := BoxMesh.new()
+	b_box.size = Vector3(0.09, 0.11, 0.44)
+	barrel.mesh = b_box
+	barrel.material_override = body_mat
+	fps_gun_root.add_child(barrel)
+
+	var strip := MeshInstance3D.new()
+	var s_box := BoxMesh.new()
+	s_box.size = Vector3(0.096, 0.03, 0.34)
+	strip.mesh = s_box
+	strip.material_override = fps_gun_accent_mat
+	strip.position = Vector3(0.0, 0.04, -0.02)
+	fps_gun_root.add_child(strip)
+
+
+func _apply_pov_mode() -> void:
+	if spring_arm:
+		spring_arm.spring_length = 0.0 if first_person else 5.2
+	if camera:
+		camera.position = Vector3.ZERO if first_person else Vector3(0.55, 0.2, 0.0)
+	if fps_gun_root:
+		fps_gun_root.visible = first_person and not in_vehicle
+	if visual_root:
+		visual_root.visible = not first_person and not in_vehicle
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_1:
 			current_weapon = WeaponType.PULSE_RIFLE
+			if fps_gun_accent_mat:
+				fps_gun_accent_mat.albedo_color = Color(0.15, 0.95, 1.0)
+				fps_gun_accent_mat.emission = Color(0.15, 0.95, 1.0)
 			weapon_changed.emit("1: PULSE RIFLE")
 		elif event.keycode == KEY_2:
 			current_weapon = WeaponType.RAILGUN
+			if fps_gun_accent_mat:
+				fps_gun_accent_mat.albedo_color = Color(0.15, 0.95, 0.65)
+				fps_gun_accent_mat.emission = Color(0.15, 0.95, 0.65)
 			weapon_changed.emit("2: QUAKE RAILGUN")
 		elif event.keycode == KEY_3:
 			current_weapon = WeaponType.ROCKET
+			if fps_gun_accent_mat:
+				fps_gun_accent_mat.albedo_color = Color(1.0, 0.55, 0.12)
+				fps_gun_accent_mat.emission = Color(1.0, 0.55, 0.12)
 			weapon_changed.emit("3: ROCKET LAUNCHER")
 	elif event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * 0.0032
@@ -350,11 +410,18 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("interact_vehicle"):
 		vehicle_toggle_requested.emit()
 
+	if Input.is_action_just_pressed("toggle_pov"):
+		first_person = not first_person
+		_apply_pov_mode()
+
 	if in_vehicle:
 		visible = false
+		if fps_gun_root:
+			fps_gun_root.visible = false
 		return
 
 	visible = true
+	_apply_pov_mode()
 
 	# Quake PM_Friction + PM_Accelerate / PM_AirAccelerate movement
 	var move_in := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -380,6 +447,7 @@ func _physics_process(delta: float) -> void:
 			hero_model.scale = Vector3(1.12, 0.90, 1.12) * (base_scale / 1.05)
 		if Input.is_action_just_pressed("jump_jetpack"):
 			velocity.y = JUMP_VELOCITY
+			SoundFX.play(self, "jump", -10.0)
 			if hero_model:
 				hero_model.scale = Vector3(0.92, 1.16, 0.92) * (base_scale / 1.05)
 	else:
@@ -387,14 +455,19 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	was_on_floor = grounded
 
-	# Doom/Quake view bobbing + dynamic speed FOV
+	# Doom/Quake view bobbing + weapon recoil + dynamic speed FOV
 	var h_spd := Vector2(velocity.x, velocity.z).length()
+	var base_cam_y := 0.0 if first_person else 0.2
 	if grounded and h_spd > 1.5:
 		bob_phase += delta * h_spd * 0.9
-		camera.position.y = 0.2 + sin(bob_phase) * 0.045
+		camera.position.y = base_cam_y + sin(bob_phase) * 0.045
 	else:
-		camera.position.y = lerpf(camera.position.y, 0.2, delta * 10.0)
-	var target_fov := clampf(68.0 + maxf(0.0, h_spd - WALK_SPEED) * 0.75, 68.0, 82.0)
+		camera.position.y = lerpf(camera.position.y, base_cam_y, delta * 10.0)
+	recoil_offset = lerpf(recoil_offset, 0.0, delta * 14.0)
+	if fps_gun_root:
+		fps_gun_root.position = Vector3(0.24 + cos(bob_phase * 0.5) * 0.01, -0.20 + sin(bob_phase) * 0.012, -0.42 + recoil_offset)
+	var base_fov := 78.0 if first_person else 68.0
+	var target_fov := clampf(base_fov + maxf(0.0, h_spd - WALK_SPEED) * 0.75, base_fov, base_fov + 14.0)
 	camera.fov = lerpf(camera.fov, target_fov, delta * 8.0)
 
 	# Smoothly restore hero scale & apply airborne jump pose/tilt
@@ -468,13 +541,15 @@ func _quake_accelerate(wish_dir: Vector3, wish_speed: float, accel: float, delta
 
 func _fire_emp() -> void:
 	muzzle_timer = 0.06
+	recoil_offset = 0.08
 	shots_fired_recent = min(5.0, shots_fired_recent + 1.0)
 	var aim_dir := -camera.global_transform.basis.z.normalized()
-	var spawn_pos := global_position + Vector3(0.0, 1.35, 0.0) + aim_dir * 0.9
+	var spawn_pos := camera.global_position + aim_dir * 0.8 if first_person else global_position + Vector3(0.0, 1.35, 0.0) + aim_dir * 0.9
 
 	match current_weapon:
 		WeaponType.PULSE_RIFLE:
 			fire_cooldown = 0.15
+			SoundFX.play(self, "pulse", -9.0)
 			var proj := EMPProjectile.new()
 			proj.damage = 28.0
 			proj.global_position = spawn_pos
@@ -482,9 +557,11 @@ func _fire_emp() -> void:
 			get_tree().current_scene.add_child(proj)
 		WeaponType.RAILGUN:
 			fire_cooldown = 0.72
+			SoundFX.play(self, "rail", -7.0)
 			_fire_railgun_hitscan(spawn_pos, aim_dir)
 		WeaponType.ROCKET:
 			fire_cooldown = 0.85
+			SoundFX.play(self, "rocket", -7.0)
 			var rocket := EMPProjectile.new()
 			rocket.is_rocket = true
 			rocket.damage = 75.0
@@ -536,3 +613,4 @@ func take_damage(amount: float) -> void:
 	armor_changed.emit(armor, max_armor)
 	hp_changed.emit(hp, max_hp)
 	damage_taken.emit()
+	SoundFX.play(self, "hit", -6.0)

@@ -266,6 +266,7 @@ func _on_pulse_wave(origin: Vector3) -> void:
 
 
 func _on_energy_collected(ring: EnergyRing) -> void:
+	SoundFX.play(self, "pickup", -7.0)
 	rings_collected += 1
 	score += 200
 	player.hp = min(player.max_hp, player.hp + 25.0)

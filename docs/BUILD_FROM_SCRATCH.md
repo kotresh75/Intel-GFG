@@ -75,11 +75,12 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
   - `move_forward` (`W`), `move_back` (`S`), `move_left` (`A`), `move_right` (`D`)
   - `jump_jetpack` (`Space`), `sprint` (`Shift`), `interact_vehicle` (`E`)
   - `pulse_wave` (`Q`), `toggle_ai` (`Tab`), `shoot` (`Left Mouse Button`)
-  - `reset_pos` (`R`), `reset_camera` (`C`), `switch_character` (`V`), `restart_game` (`F5`), `pause_game` (`Esc` / `P`)
+  - `reset_pos` (`R`), `reset_camera` (`C`), `switch_character` (`V`), `toggle_pov` (`F`), `restart_game` (`F5`), `pause_game` (`Esc` / `P`)
 
 ### 3.3 Script Architecture (`game/scripts/`)
 | Script | Class Name | Responsibility |
 | :--- | :--- | :--- |
+| `SoundFX.gd` | `SoundFX` | Procedural `AudioStreamWAV` synthesizer for Pulse, Railgun, Rocket, Explosion, Jump, Pickup, and Hit sounds (zero external audio files). |
 | `TextureUtils.gd` | `TextureUtils` | Generates seamless `FastNoiseLite` PBR textures (grass, stone roads, bark, leaves) and architectural window-grid facades. |
 | `CityBuilder.gd` | `CityBuilder` | Builds a multi-level Quake/Doom 3D combat arena with central steel battle pit, 4 elevated corner fortresses with walkable ramps, high bridges, tactical cover pillars, glowing Jump Pads (`Area3D`), and `ring_points`. |
 | `Player.gd` | `PlayerHero` | Multi-character controller (`sophia`, `eve`, `bot`) with Quake-style `PM_Friction`/`PM_Accelerate`/`PM_AirAccelerate` strafe-jumping, view bobbing, dynamic speed FOV, Armor (50% absorption), and 3 weapons (`1` Pulse Rifle, `2` Hitscan Railgun, `3` Rocket Launcher). |

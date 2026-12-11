@@ -30,6 +30,7 @@ intel/
 │   │   └── robot.glb                      # Echo-Bot character (Idle/Walking/Running/Jump)
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
+│       ├── SoundFX.gd                     # Procedural Doom/Quake PCM16 audio synthesizer
 │       ├── TextureUtils.gd                # Procedural FastNoiseLite PBR & facade textures
 │       ├── CityBuilder.gd                 # Quake/Doom multi-level arena, ramps & jump pads
 │       ├── Player.gd                      # Rigged 3D human hero, skeletal anims & jump
@@ -63,6 +64,7 @@ intel/
 | `Left / Right Arrow` | Orbit 3rd-Person Camera (trackpad-friendly) |
 | `E` | Enter / Exit Eco-Cruiser (when nearby) |
 | `Q` | Discharge Solar Energy Wave |
+| `F` | Toggle 1st-Person Doom/Quake FPS View ↔ 3rd-Person View |
 | `V` | Switch Playable Character (Sophia / Eve / Echo-Bot) |
 | `C` | Center / Reset Camera Behind Hero |
 | `R` | Reset Position to Central Plaza |
