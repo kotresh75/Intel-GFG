@@ -2,24 +2,37 @@ extends CharacterBody3D
 class_name PlayerHero
 
 signal hp_changed(hp: float, max_hp: float)
+signal armor_changed(armor: float, max_armor: float)
+signal damage_taken()
+signal weapon_changed(weapon_name: String)
 signal pulse_triggered(pos: Vector3)
 signal vehicle_toggle_requested()
 
-const WALK_SPEED := 10.5
-const SPRINT_SPEED := 16.5
-const JUMP_VELOCITY := 10.8
+const WALK_SPEED := 11.0
+const SPRINT_SPEED := 17.5
+const JUMP_VELOCITY := 11.2
 const GRAVITY := 24.0
+const QUAKE_ACCEL := 10.0
+const QUAKE_AIR_ACCEL := 2.4
+const QUAKE_FRICTION := 6.0
+const QUAKE_STOP_SPEED := 2.5
+
+enum WeaponType { PULSE_RIFLE, RAILGUN, ROCKET }
 
 var max_hp := 100.0
 var hp := 100.0
+var max_armor := 100.0
+var armor := 50.0
 var in_vehicle := false
+var current_weapon: WeaponType = WeaponType.PULSE_RIFLE
 
 var fire_cooldown := 0.0
 var pulse_cooldown := 0.0
 var shots_fired_recent := 0.0
 var air_time_recent := 0.0
+var bob_phase := 0.0
 var yaw := 0.0
-var pitch := -0.28
+var pitch := -0.22
 
 const CHARACTER_ORDER := ["sophia", "eve", "bot"]
 const CHARACTERS := {
@@ -290,7 +303,17 @@ func _build_camera() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_1:
+			current_weapon = WeaponType.PULSE_RIFLE
+			weapon_changed.emit("1: PULSE RIFLE")
+		elif event.keycode == KEY_2:
+			current_weapon = WeaponType.RAILGUN
+			weapon_changed.emit("2: QUAKE RAILGUN")
+		elif event.keycode == KEY_3:
+			current_weapon = WeaponType.ROCKET
+			weapon_changed.emit("3: ROCKET LAUNCHER")
+	elif event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * 0.0032
 		pitch = clamp(pitch - event.relative.y * 0.0026, -0.75, 0.35)
 	elif event is InputEventMouseButton and event.pressed:
@@ -333,31 +356,46 @@ func _physics_process(delta: float) -> void:
 
 	visible = true
 
+	# Quake PM_Friction + PM_Accelerate / PM_AirAccelerate movement
 	var move_in := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var cam_basis := Basis(Vector3.UP, yaw)
-	var dir := (cam_basis * Vector3(move_in.x, 0.0, move_in.y)).normalized()
+	var wish_dir := (cam_basis * Vector3(move_in.x, 0.0, move_in.y)).normalized()
+	var wish_speed := SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED
 
-	var speed := SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED
-	velocity.x = lerpf(velocity.x, dir.x * speed, delta * 10.0)
-	velocity.z = lerpf(velocity.z, dir.z * speed, delta * 10.0)
+	var grounded := is_on_floor()
+	if grounded:
+		_apply_quake_friction(delta)
+		_quake_accelerate(wish_dir, wish_speed, QUAKE_ACCEL, delta)
+	else:
+		# Authentic Quake air-strafing: clamp wish_speed in air for curved bunny-hop control
+		_quake_accelerate(wish_dir, minf(wish_speed, 3.2), QUAKE_AIR_ACCEL, delta)
 
-	if dir.length() > 0.1:
-		var target_angle := atan2(-dir.x, -dir.z)
+	if wish_dir.length() > 0.1:
+		var target_angle := atan2(-wish_dir.x, -wish_dir.z)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_angle, delta * 12.0)
 
 	# Jump & Landing animation
-	var grounded := is_on_floor()
 	if grounded:
 		if not was_on_floor and hero_model:
-			hero_model.scale = Vector3(1.12, 0.90, 1.12)
+			hero_model.scale = Vector3(1.12, 0.90, 1.12) * (base_scale / 1.05)
 		if Input.is_action_just_pressed("jump_jetpack"):
 			velocity.y = JUMP_VELOCITY
 			if hero_model:
-				hero_model.scale = Vector3(0.92, 1.16, 0.92)
+				hero_model.scale = Vector3(0.92, 1.16, 0.92) * (base_scale / 1.05)
 	else:
 		air_time_recent = min(1.0, air_time_recent + delta * 1.2)
 		velocity.y -= GRAVITY * delta
 	was_on_floor = grounded
+
+	# Doom/Quake view bobbing + dynamic speed FOV
+	var h_spd := Vector2(velocity.x, velocity.z).length()
+	if grounded and h_spd > 1.5:
+		bob_phase += delta * h_spd * 0.9
+		camera.position.y = 0.2 + sin(bob_phase) * 0.045
+	else:
+		camera.position.y = lerpf(camera.position.y, 0.2, delta * 10.0)
+	var target_fov := clampf(68.0 + maxf(0.0, h_spd - WALK_SPEED) * 0.75, 68.0, 82.0)
+	camera.fov = lerpf(camera.fov, target_fov, delta * 8.0)
 
 	# Smoothly restore hero scale & apply airborne jump pose/tilt
 	if hero_model:
@@ -402,17 +440,99 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+func _apply_quake_friction(delta: float) -> void:
+	var hvel := Vector3(velocity.x, 0.0, velocity.z)
+	var speed := hvel.length()
+	if speed < 0.05:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
+	var control := maxf(speed, QUAKE_STOP_SPEED)
+	var drop := control * QUAKE_FRICTION * delta
+	var new_speed := maxf(speed - drop, 0.0) / speed
+	velocity.x *= new_speed
+	velocity.z *= new_speed
+
+
+func _quake_accelerate(wish_dir: Vector3, wish_speed: float, accel: float, delta: float) -> void:
+	if wish_dir.length() < 0.01:
+		return
+	var current_speed := Vector3(velocity.x, 0.0, velocity.z).dot(wish_dir)
+	var add_speed := wish_speed - current_speed
+	if add_speed <= 0.0:
+		return
+	var accel_speed := minf(accel * wish_speed * delta, add_speed)
+	velocity.x += accel_speed * wish_dir.x
+	velocity.z += accel_speed * wish_dir.z
+
+
 func _fire_emp() -> void:
-	fire_cooldown = 0.22
 	muzzle_timer = 0.06
 	shots_fired_recent = min(5.0, shots_fired_recent + 1.0)
-	var proj := EMPProjectile.new()
 	var aim_dir := -camera.global_transform.basis.z.normalized()
-	proj.global_position = global_position + Vector3(0.0, 1.35, 0.0) + aim_dir * 0.8
-	proj.velocity = aim_dir * 42.0
-	get_tree().current_scene.add_child(proj)
+	var spawn_pos := global_position + Vector3(0.0, 1.35, 0.0) + aim_dir * 0.9
+
+	match current_weapon:
+		WeaponType.PULSE_RIFLE:
+			fire_cooldown = 0.15
+			var proj := EMPProjectile.new()
+			proj.damage = 28.0
+			proj.global_position = spawn_pos
+			proj.velocity = aim_dir * 48.0
+			get_tree().current_scene.add_child(proj)
+		WeaponType.RAILGUN:
+			fire_cooldown = 0.72
+			_fire_railgun_hitscan(spawn_pos, aim_dir)
+		WeaponType.ROCKET:
+			fire_cooldown = 0.85
+			var rocket := EMPProjectile.new()
+			rocket.is_rocket = true
+			rocket.damage = 75.0
+			rocket.global_position = spawn_pos
+			rocket.velocity = aim_dir * 30.0
+			get_tree().current_scene.add_child(rocket)
+
+
+func _fire_railgun_hitscan(origin: Vector3, dir: Vector3) -> void:
+	var end_pos := origin + dir * 120.0
+	var query := PhysicsRayQueryParameters3D.create(origin, end_pos)
+	query.exclude = [self]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		end_pos = hit["position"]
+		var col_node: Object = hit["collider"]
+		if col_node and col_node.is_in_group("squad_unit") and col_node.has_method("take_damage"):
+			col_node.take_damage(85.0)
+
+	# Glowing Quake rail beam visual
+	var dist := origin.distance_to(end_pos)
+	if dist > 0.2:
+		var beam := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.06
+		cyl.bottom_radius = 0.06
+		cyl.height = dist
+		beam.mesh = cyl
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = Color(0.15, 0.95, 0.85, 0.9)
+		bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bmat.emission_enabled = true
+		bmat.emission = Color(0.15, 0.95, 0.85)
+		bmat.emission_energy_multiplier = 3.5
+		beam.material_override = bmat
+		get_tree().current_scene.add_child(beam)
+		beam.global_position = (origin + end_pos) * 0.5
+		beam.look_at(end_pos, Vector3.UP)
+		beam.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+		var tw := beam.create_tween()
+		tw.tween_property(bmat, "albedo_color:a", 0.0, 0.18)
+		tw.tween_callback(beam.queue_free)
 
 
 func take_damage(amount: float) -> void:
-	hp = max(0.0, hp - amount)
+	var absorbed := minf(armor, amount * 0.5)
+	armor = maxf(0.0, armor - absorbed)
+	hp = maxf(0.0, hp - (amount - absorbed))
+	armor_changed.emit(armor, max_armor)
 	hp_changed.emit(hp, max_hp)
+	damage_taken.emit()

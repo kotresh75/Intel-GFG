@@ -82,8 +82,8 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
 | :--- | :--- | :--- |
 | `TextureUtils.gd` | `TextureUtils` | Generates seamless `FastNoiseLite` PBR textures (grass, stone roads, bark, leaves) and architectural window-grid facades. |
 | `CityBuilder.gd` | `CityBuilder` | Builds a multi-level Quake/Doom 3D combat arena with central steel battle pit, 4 elevated corner fortresses with walkable ramps, high bridges, tactical cover pillars, glowing Jump Pads (`Area3D`), and `ring_points`. |
-| `Player.gd` | `PlayerHero` | Multi-character controller supporting `sophia` (`hero.glb`), `eve` (`eve.glb` + matching Mixamo mocap `eve_idle.glb`, `eve_walk.glb`, `eve_run.glb`, `atlas_jump.glb`), and `bot` (`robot.glb`) via `cycle_character()`/`set_character()`, over-the-shoulder `SpringArm3D` 3rd-person camera, jump, energy pulse, and `Q` wave. |
-| `EMPProjectile.gd` | `EMPProjectile` | `Area3D` energy bolt fired by the hero. |
+| `Player.gd` | `PlayerHero` | Multi-character controller (`sophia`, `eve`, `bot`) with Quake-style `PM_Friction`/`PM_Accelerate`/`PM_AirAccelerate` strafe-jumping, view bobbing, dynamic speed FOV, Armor (50% absorption), and 3 weapons (`1` Pulse Rifle, `2` Hitscan Railgun, `3` Rocket Launcher). |
+| `EMPProjectile.gd` | `EMPProjectile` | `Area3D` projectile supporting rapid Pulse bolts, enemy plasma, and splash-damage Rockets with Quake-style rocket-jump knockback. |
 | `Vehicle.gd` | `CyberVehicle` | `CharacterBody3D` sunlit Eco-Cruiser with nitro boost and steering. |
 | `EnergyRing.gd` | `EnergyRing` | `Area3D` golden solar energy ring that restores +25 Vitality and +200 Score when collected. |
 | `SquadUnit.gd` | `SquadUnit` | Armored `CharacterBody3D` arena mech (shoulder pauldrons, twin cannons, glowing core) with overhead `Label3D` role badge (`SCRIPTED`, `INTERCEPT`, `FLANK`, `GUARD`, `SWARM`) driven by OpenVINO weights. |

@@ -19,6 +19,8 @@ var pause_panel: PanelContainer
 var game_over_panel: PanelContainer
 var radar: RadarView
 var crosshair: CrosshairView
+var damage_flash: ColorRect
+var weapon_label_str := "1: PULSE RIFLE"
 
 
 class CrosshairView extends Control:
@@ -127,7 +129,7 @@ func _build_ui() -> void:
 	var bot_panel := _make_panel(0.0, 1.0, 0.0, 1.0, 16, -110, 680, -16)
 	controls_label = Label.new()
 	controls_label.modulate = TEXT_DARK
-	controls_label.text = "WASD: Move/Drive | Space: Jump | Shift: Sprint/Boost | LMB: Pulse | RMB: Mouse Look\nE: Eco-Cruiser | Q: Wave | V: Switch Character | C: Camera | R: Reset | F5: Restart | Esc/P: Pause | Tab: AI"
+	controls_label.text = "WASD: Move/Drive | Space: Jump | Shift: Sprint/Boost | LMB: Fire | 1/2/3: Weapon | RMB: Look\nE: Eco-Cruiser | Q: Wave | V: Character | C: Camera | R: Reset | F5: Restart | Esc/P: Pause | Tab: AI"
 	bot_panel.add_child(controls_label)
 
 	# Bottom-right Live AI Radar
@@ -154,6 +156,13 @@ func _build_ui() -> void:
 	crosshair.offset_bottom = 16
 	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(crosshair)
+
+	# Doom-style red damage flash overlay
+	damage_flash = ColorRect.new()
+	damage_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	damage_flash.color = Color(0.95, 0.12, 0.12, 0.0)
+	damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(damage_flash)
 
 	banner_label = Label.new()
 	banner_label.anchor_left = 0.5
@@ -233,13 +242,23 @@ func _build_ui() -> void:
 	go_box.add_child(go_btn)
 
 
-func update_player_stats(hp: float, fuel: float, in_vehicle: bool, pulse_cd: float) -> void:
-	var mode_str := "ECO-CRUISER (RAM READY)" if in_vehicle else "ON-FOOT"
+func update_player_stats(hp: float, armor: float, fuel: float, in_vehicle: bool, pulse_cd: float) -> void:
+	var mode_str := "ECO-CRUISER (RAM READY)" if in_vehicle else weapon_label_str
 	var pulse_str := "READY (Q)" if pulse_cd <= 0.05 else "%.1fs" % pulse_cd
 	var extra_str := " | BOOST: %d%%" % int(fuel) if in_vehicle else ""
-	stats_label.text = "ECHOSTRIKE 3D\nVITALITY: %d/100%s\nMODE: %s\nENERGY WAVE: %s" % [
-		int(hp), extra_str, mode_str, pulse_str
+	stats_label.text = "ECHOSTRIKE 3D\nHP: %d | ARMOR: %d%s\nWEAPON/MODE: %s\nENERGY WAVE: %s" % [
+		int(hp), int(armor), extra_str, mode_str, pulse_str
 	]
+
+
+func set_weapon_label(w_name: String) -> void:
+	weapon_label_str = w_name
+
+
+func trigger_damage_flash() -> void:
+	damage_flash.color.a = 0.35
+	var tw := damage_flash.create_tween()
+	tw.tween_property(damage_flash, "color:a", 0.0, 0.22)
 
 
 func update_mission(wave: int, defeated: int, rings_collected: int, score: int) -> void:

@@ -13,6 +13,7 @@
 - [x] Normal rigged human character (`hero.glb` / `Xbot`) with `idle` / `walk` / `run` animations + `customize_appearance()` hook
 - [x] Eco-Cruiser vehicle (`Vehicle.gd`), Solar Energy Rings (`EnergyRing.gd`), light frosted-glass HUD (`HUD.gd`)
 - [x] Controls (`R` reset pos, `C` center camera, `F5` restart, `Esc`/`P` pause menu, `Tab` OpenVINO toggle)
+- [x] Authentic Doom/Quake source-code mechanics: `PM_Accelerate` / `PM_AirAccelerate` bunny-hopping, view bobbing, 3-weapon arsenal (`1` Pulse, `2` Hitscan Railgun, `3` Splash Rocket + Rocket Jump), Armor, and red damage flash
 - [x] Quake/Doom multi-level arena (`CityBuilder.gd` with ramps, bridges, cover pillars, Jump Pads), center crosshair (`HUD.gd`), blaster/muzzle flash (`Player.gd`), and armored mech `SquadUnit`s
 - [x] EchoStrike 3D (*Doom × Quake* Track 2 remake): OpenVINO `SquadUnit`s with 3D role badges, wave progression, Game Over, and live AI Radar
 - [x] Multi-character switching (`V` / Pause Menu): Sophia (`hero.glb`), Eve (`eve.glb` + Mixamo mocap), and Echo-Bot (`robot.glb`)

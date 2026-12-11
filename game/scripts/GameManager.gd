@@ -75,6 +75,12 @@ func _setup_entities() -> void:
 	player.vehicle_toggle_requested.connect(_on_vehicle_toggle)
 	player.pulse_triggered.connect(_on_pulse_wave)
 	player.hp_changed.connect(_on_player_hp_changed)
+	player.damage_taken.connect(func() -> void: hud.trigger_damage_flash())
+	player.weapon_changed.connect(func(w_name: String) -> void:
+		hud.set_weapon_label(w_name)
+		hud.show_banner(w_name)
+		banner_timer = 1.2
+	)
 	add_child(player)
 
 	vehicle = CyberVehicle.new()
@@ -174,7 +180,7 @@ func _process(delta: float) -> void:
 		_send_ai_telemetry(active_pos, active_vel, nearest_ring)
 
 	var fuel := vehicle.boost_fuel if player.in_vehicle else 100.0
-	hud.update_player_stats(player.hp, fuel, player.in_vehicle, player.pulse_cooldown)
+	hud.update_player_stats(player.hp, player.armor, fuel, player.in_vehicle, player.pulse_cooldown)
 	hud.update_mission(wave, units_defeated, rings_collected, score)
 	hud.update_radar(active_pos, vehicle.global_position, ring_positions, radar_units)
 	hud.update_ai_telemetry(ai_enabled, ov_connected, last_ai_data)
@@ -263,8 +269,9 @@ func _on_energy_collected(ring: EnergyRing) -> void:
 	rings_collected += 1
 	score += 200
 	player.hp = min(player.max_hp, player.hp + 25.0)
+	player.armor = min(player.max_armor, player.armor + 25.0)
 	explore_focus_recent = min(1.0, explore_focus_recent + 0.5)
-	hud.show_banner("SOLAR RING! +200 PTS | +25 VITALITY")
+	hud.show_banner("SOLAR RING! +200 PTS | +25 HP & ARMOR")
 	banner_timer = 1.8
 
 	if not city.ring_points.is_empty():

@@ -57,7 +57,8 @@ intel/
 | `W A S D` | Move on foot / Drive & steer Eco-Cruiser |
 | `Space` | Jump |
 | `Shift` | Sprint (on foot) / Nitro Boost (in vehicle) |
-| `Left Mouse` | Fire Energy Pulse (captures mouse look) |
+| `Left Mouse` | Fire Active Weapon (captures mouse look) |
+| `1 / 2 / 3` | Switch Weapon: Pulse Rifle / Quake Railgun (Hitscan) / Rocket Launcher (Splash + Rocket Jump) |
 | `Right Mouse` | Toggle Mouse-Look Camera Capture |
 | `Left / Right Arrow` | Orbit 3rd-Person Camera (trackpad-friendly) |
 | `E` | Enter / Exit Eco-Cruiser (when nearby) |
