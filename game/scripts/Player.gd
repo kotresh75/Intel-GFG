@@ -20,10 +20,10 @@ const QUAKE_STOP_SPEED := 2.5
 enum WeaponType { ASSAULT_RIFLE, SHOTGUN, RAILGUN, ROCKET }
 
 const WEAPON_CFG := {
-	WeaponType.ASSAULT_RIFLE: {"label": "1: ASSAULT RIFLE", "path": "res://assets/models/weapon_pulse.glb", "color": Color(1.0, 0.78, 0.22), "scale": 0.48},
-	WeaponType.SHOTGUN: {"label": "2: COMBAT SHOTGUN", "path": "res://assets/models/blaster.glb", "color": Color(1.0, 0.48, 0.16), "scale": 0.45},
-	WeaponType.RAILGUN: {"label": "3: QUAKE RAILGUN", "path": "res://assets/models/weapon_railgun.glb", "color": Color(0.15, 0.95, 0.65), "scale": 0.48},
-	WeaponType.ROCKET: {"label": "4: ROCKET LAUNCHER", "path": "res://assets/models/weapon_rocket.glb", "color": Color(1.0, 0.28, 0.18), "scale": 0.48},
+	WeaponType.ASSAULT_RIFLE: {"label": "1: ASSAULT RIFLE", "path": "res://assets/models/weapon_pulse.glb", "color": Color(1.0, 0.78, 0.22), "scale": 0.88},
+	WeaponType.SHOTGUN: {"label": "2: COMBAT SHOTGUN", "path": "res://assets/models/blaster.glb", "color": Color(1.0, 0.48, 0.16), "scale": 0.92},
+	WeaponType.RAILGUN: {"label": "3: SNIPER RAILGUN", "path": "res://assets/models/weapon_railgun.glb", "color": Color(0.15, 0.95, 0.65), "scale": 0.82},
+	WeaponType.ROCKET: {"label": "4: HEAVY LAUNCHER", "path": "res://assets/models/weapon_rocket.glb", "color": Color(1.0, 0.28, 0.18), "scale": 0.82},
 }
 
 var max_hp := 100.0
@@ -562,6 +562,7 @@ func _fire_emp() -> void:
 			fire_cooldown = 0.11
 			recoil_offset = 0.05
 			SoundFX.play(self, "pulse", -10.0)
+			_eject_shell_casing(Color(0.92, 0.75, 0.22))
 			var spread := Vector3(randf_range(-0.014, 0.014), randf_range(-0.014, 0.014), randf_range(-0.014, 0.014))
 			var proj := EMPProjectile.new()
 			proj.kind = EMPProjectile.ProjKind.BULLET
@@ -573,6 +574,7 @@ func _fire_emp() -> void:
 			fire_cooldown = 0.65
 			recoil_offset = 0.14
 			SoundFX.play(self, "shotgun", -6.0)
+			_eject_shell_casing(Color(0.88, 0.18, 0.18))
 			for _p in range(7):
 				var spread := Vector3(randf_range(-0.055, 0.055), randf_range(-0.04, 0.04), randf_range(-0.055, 0.055))
 				var pellet := EMPProjectile.new()
@@ -597,6 +599,28 @@ func _fire_emp() -> void:
 			rocket.global_position = spawn_pos
 			rocket.velocity = aim_dir * 32.0
 			get_tree().current_scene.add_child(rocket)
+
+
+func _eject_shell_casing(col: Color) -> void:
+	var shell := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.014
+	cyl.bottom_radius = 0.014
+	cyl.height = 0.05
+	shell.mesh = cyl
+	var smat := StandardMaterial3D.new()
+	smat.albedo_color = col
+	smat.metallic = 0.75
+	smat.roughness = 0.25
+	shell.material_override = smat
+	get_tree().current_scene.add_child(shell)
+	var origin := camera.global_position + camera.global_transform.basis.x * 0.22 - camera.global_transform.basis.y * 0.14 - camera.global_transform.basis.z * 0.35
+	shell.global_position = origin
+	var dest := origin + camera.global_transform.basis.x * randf_range(0.55, 0.95) + Vector3(0.0, -0.8, 0.0)
+	var tw := shell.create_tween()
+	tw.tween_property(shell, "global_position", dest, 0.32)
+	tw.parallel().tween_property(shell, "rotation", Vector3(randf_range(4.0, 9.0), randf_range(4.0, 9.0), 0.0), 0.32)
+	tw.tween_callback(shell.queue_free)
 
 
 func _fire_railgun_hitscan(origin: Vector3, dir: Vector3) -> void:
