@@ -99,6 +99,28 @@ func _create_tactical_pillars() -> void:
 		_add_box(Vector3(6.0, 3.5, az), Vector3(1.8, 7.0, 1.8), cap_mat, true)
 		_add_box(Vector3(0.0, 7.2, az), Vector3(14.0, 1.6, 2.0), cap_mat, true)
 
+	# Real 3D supply crates for tactical cover
+	var crate_scene: PackedScene = load("res://assets/models/crate.glb")
+	if crate_scene:
+		var crate_spots: Array[Vector3] = [
+			Vector3(-9.0, 0.0, -9.0), Vector3(9.0, 0.0, -9.0),
+			Vector3(-9.0, 0.0, 9.0), Vector3(9.0, 0.0, 9.0),
+			Vector3(-42.0, 4.5, -36.0), Vector3(42.0, 4.5, 36.0),
+		]
+		for cp in crate_spots:
+			var c_inst := crate_scene.instantiate()
+			c_inst.position = cp + Vector3(0.0, 0.9, 0.0)
+			c_inst.scale = Vector3.ONE * 1.4
+			add_child(c_inst)
+			var body := StaticBody3D.new()
+			body.position = cp + Vector3(0.0, 0.9, 0.0)
+			var col := CollisionShape3D.new()
+			var shp := BoxShape3D.new()
+			shp.size = Vector3(1.8, 1.8, 1.8)
+			col.shape = shp
+			body.add_child(col)
+			add_child(body)
+
 
 func _create_jump_pads() -> void:
 	var pad_mat := StandardMaterial3D.new()

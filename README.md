@@ -28,7 +28,10 @@ intel/
 │   │   ├── eve.glb                        # Eve Mixamo character mesh
 │   │   ├── eve_idle.glb / eve_walk.glb / eve_run.glb / atlas_jump.glb # Eve mocap clips
 │   │   ├── robot.glb                      # Echo-Bot character (Idle/Walking/Running/Jump)
-│   │   └── enemy_trooper.glb              # Textured rigged SquadUnit trooper (Idle/Walk/Run)
+│   │   ├── enemy_trooper.glb              # Textured rigged SquadUnit trooper (Idle/Walk/Run)
+│   │   ├── blaster.glb                    # 3D blaster viewmodel & world weapon
+│   │   ├── grenade.glb                    # 3D rocket/shock projectile model
+│   │   └── crate.glb                      # 3D arena supply crate cover
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
 │       ├── SoundFX.gd                     # Procedural Doom/Quake PCM16 audio synthesizer

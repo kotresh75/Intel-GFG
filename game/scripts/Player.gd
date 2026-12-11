@@ -111,18 +111,12 @@ func _build_visuals() -> void:
 
 
 func _build_blaster() -> void:
-	var gun_mat := StandardMaterial3D.new()
-	gun_mat.albedo_color = Color(0.24, 0.28, 0.34)
-	gun_mat.metallic = 0.65
-	gun_mat.roughness = 0.25
-
-	var gun := MeshInstance3D.new()
-	var g_box := BoxMesh.new()
-	g_box.size = Vector3(0.14, 0.16, 0.56)
-	gun.mesh = g_box
-	gun.material_override = gun_mat
-	gun.position = Vector3(0.38, 1.15, -0.38)
-	visual_root.add_child(gun)
+	var gun_scene: PackedScene = load("res://assets/models/blaster.glb")
+	if gun_scene:
+		var gun_inst := gun_scene.instantiate()
+		gun_inst.scale = Vector3.ONE * 0.55
+		gun_inst.position = Vector3(0.38, 1.15, -0.38)
+		visual_root.add_child(gun_inst)
 
 	muzzle_flash = MeshInstance3D.new()
 	var f_sph := SphereMesh.new()
@@ -315,10 +309,11 @@ func _build_fps_viewmodel() -> void:
 	fps_gun_root.position = Vector3(0.24, -0.20, -0.42)
 	camera.add_child(fps_gun_root)
 
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = Color(0.22, 0.26, 0.32)
-	body_mat.metallic = 0.7
-	body_mat.roughness = 0.25
+	var gun_scene: PackedScene = load("res://assets/models/blaster.glb")
+	if gun_scene:
+		var gun_inst := gun_scene.instantiate()
+		gun_inst.scale = Vector3.ONE * 0.45
+		fps_gun_root.add_child(gun_inst)
 
 	fps_gun_accent_mat = StandardMaterial3D.new()
 	fps_gun_accent_mat.albedo_color = Color(0.15, 0.95, 1.0)
@@ -326,19 +321,12 @@ func _build_fps_viewmodel() -> void:
 	fps_gun_accent_mat.emission = Color(0.15, 0.95, 1.0)
 	fps_gun_accent_mat.emission_energy_multiplier = 2.4
 
-	var barrel := MeshInstance3D.new()
-	var b_box := BoxMesh.new()
-	b_box.size = Vector3(0.09, 0.11, 0.44)
-	barrel.mesh = b_box
-	barrel.material_override = body_mat
-	fps_gun_root.add_child(barrel)
-
 	var strip := MeshInstance3D.new()
 	var s_box := BoxMesh.new()
-	s_box.size = Vector3(0.096, 0.03, 0.34)
+	s_box.size = Vector3(0.05, 0.025, 0.22)
 	strip.mesh = s_box
 	strip.material_override = fps_gun_accent_mat
-	strip.position = Vector3(0.0, 0.04, -0.02)
+	strip.position = Vector3(0.0, 0.06, -0.05)
 	fps_gun_root.add_child(strip)
 
 

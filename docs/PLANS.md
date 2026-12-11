@@ -13,6 +13,7 @@
 - [x] Normal rigged human character (`hero.glb` / `Xbot`) with `idle` / `walk` / `run` animations + `customize_appearance()` hook
 - [x] Eco-Cruiser vehicle (`Vehicle.gd`), Solar Energy Rings (`EnergyRing.gd`), light frosted-glass HUD (`HUD.gd`)
 - [x] Controls (`R` reset pos, `C` center camera, `F5` restart, `Esc`/`P` pause menu, `Tab` OpenVINO toggle)
+- [x] Fixed `enemy_trooper.glb` forward facing + imported real 3D weapon & equipment `.glb` assets (`blaster.glb`, `grenade.glb`, `crate.glb`)
 - [x] Textured, rigged 3D enemy trooper (`enemy_trooper.glb`) with skeletal `Idle`/`Walk`/`Run` animations and tactical role halo
 - [x] Official `id-Software/DOOM` & `id-Software/Quake` reference repos cloned in `reference_sources/` (git-ignored) + Quake brick, Doom riveted steel, hazard stripe textures & Slipgate Archways
 - [x] First-person Doom/Quake FPS mode (`F` toggle to 3rd-person) with weapon viewmodel, recoil, and procedural `SoundFX.gd` audio

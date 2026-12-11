@@ -43,7 +43,6 @@ func _build_visuals() -> void:
 	if scene_res:
 		var model := scene_res.instantiate()
 		model.scale = Vector3.ONE * 1.1
-		model.rotation.y = PI
 		add_child(model)
 		anim_player = _find_animation_player(model)
 		if anim_player:

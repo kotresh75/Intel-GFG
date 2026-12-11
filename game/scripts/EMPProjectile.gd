@@ -9,20 +9,27 @@ var is_rocket: bool = false
 
 
 func _ready() -> void:
-	var mesh := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.34 if is_rocket else (0.26 if is_enemy else 0.20)
-	sphere.height = sphere.radius * 2.0
-	mesh.mesh = sphere
+	if is_rocket:
+		var g_scene: PackedScene = load("res://assets/models/grenade.glb")
+		if g_scene:
+			var g_inst := g_scene.instantiate()
+			g_inst.scale = Vector3.ONE * 1.6
+			add_child(g_inst)
+	else:
+		var mesh := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.26 if is_enemy else 0.20
+		sphere.height = sphere.radius * 2.0
+		mesh.mesh = sphere
 
-	var mat := StandardMaterial3D.new()
-	var col := Color(1.0, 0.55, 0.1) if is_rocket else (Color(1.0, 0.22, 0.35) if is_enemy else Color(0.15, 0.95, 1.0))
-	mat.albedo_color = col
-	mat.emission_enabled = true
-	mat.emission = col
-	mat.emission_energy_multiplier = 3.4
-	mesh.material_override = mat
-	add_child(mesh)
+		var mat := StandardMaterial3D.new()
+		var col := Color(1.0, 0.22, 0.35) if is_enemy else Color(0.15, 0.95, 1.0)
+		mat.albedo_color = col
+		mat.emission_enabled = true
+		mat.emission = col
+		mat.emission_energy_multiplier = 3.4
+		mesh.material_override = mat
+		add_child(mesh)
 
 	var shape := CollisionShape3D.new()
 	var s := SphereShape3D.new()
