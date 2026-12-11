@@ -24,7 +24,9 @@ static func _build_wav(sfx_name: String) -> AudioStreamWAV:
 
 	match sfx_name:
 		"pulse":
-			duration = 0.11; f0 = 720.0; f1 = 260.0; noise_mix = 0.1
+			duration = 0.09; f0 = 640.0; f1 = 210.0; noise_mix = 0.38
+		"shotgun":
+			duration = 0.24; f0 = 280.0; f1 = 65.0; noise_mix = 0.78
 		"rail":
 			duration = 0.24; f0 = 1280.0; f1 = 180.0; noise_mix = 0.25
 		"rocket":

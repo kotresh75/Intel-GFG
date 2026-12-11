@@ -17,14 +17,21 @@ const QUAKE_AIR_ACCEL := 2.4
 const QUAKE_FRICTION := 6.0
 const QUAKE_STOP_SPEED := 2.5
 
-enum WeaponType { PULSE_RIFLE, RAILGUN, ROCKET }
+enum WeaponType { ASSAULT_RIFLE, SHOTGUN, RAILGUN, ROCKET }
+
+const WEAPON_CFG := {
+	WeaponType.ASSAULT_RIFLE: {"label": "1: ASSAULT RIFLE", "path": "res://assets/models/weapon_pulse.glb", "color": Color(1.0, 0.78, 0.22), "scale": 0.48},
+	WeaponType.SHOTGUN: {"label": "2: COMBAT SHOTGUN", "path": "res://assets/models/blaster.glb", "color": Color(1.0, 0.48, 0.16), "scale": 0.45},
+	WeaponType.RAILGUN: {"label": "3: QUAKE RAILGUN", "path": "res://assets/models/weapon_railgun.glb", "color": Color(0.15, 0.95, 0.65), "scale": 0.48},
+	WeaponType.ROCKET: {"label": "4: ROCKET LAUNCHER", "path": "res://assets/models/weapon_rocket.glb", "color": Color(1.0, 0.28, 0.18), "scale": 0.48},
+}
 
 var max_hp := 100.0
 var hp := 100.0
 var max_armor := 100.0
 var armor := 50.0
 var in_vehicle := false
-var current_weapon: WeaponType = WeaponType.PULSE_RIFLE
+var current_weapon: WeaponType = WeaponType.ASSAULT_RIFLE
 
 var fire_cooldown := 0.0
 var pulse_cooldown := 0.0
@@ -74,6 +81,9 @@ var camera_pivot: Node3D
 var spring_arm: SpringArm3D
 var camera: Camera3D
 var fps_gun_root: Node3D
+var fps_gun_mesh: Node3D
+var world_gun_root: Node3D
+var world_gun_mesh: Node3D
 var fps_gun_accent_mat: StandardMaterial3D
 var first_person := true
 var recoil_offset := 0.0
@@ -111,12 +121,10 @@ func _build_visuals() -> void:
 
 
 func _build_blaster() -> void:
-	var gun_scene: PackedScene = load("res://assets/models/blaster.glb")
-	if gun_scene:
-		var gun_inst := gun_scene.instantiate()
-		gun_inst.scale = Vector3.ONE * 0.55
-		gun_inst.position = Vector3(0.38, 1.15, -0.38)
-		visual_root.add_child(gun_inst)
+	world_gun_root = Node3D.new()
+	world_gun_root.position = Vector3(0.38, 1.15, -0.38)
+	visual_root.add_child(world_gun_root)
+	_swap_weapon_models()
 
 	muzzle_flash = MeshInstance3D.new()
 	var f_sph := SphereMesh.new()
@@ -124,9 +132,9 @@ func _build_blaster() -> void:
 	f_sph.height = 0.28
 	muzzle_flash.mesh = f_sph
 	var f_mat := StandardMaterial3D.new()
-	f_mat.albedo_color = Color(0.2, 0.95, 0.85)
+	f_mat.albedo_color = Color(1.0, 0.8, 0.25)
 	f_mat.emission_enabled = true
-	f_mat.emission = Color(0.2, 0.95, 0.85)
+	f_mat.emission = Color(1.0, 0.8, 0.25)
 	f_mat.emission_energy_multiplier = 3.5
 	muzzle_flash.material_override = f_mat
 	muzzle_flash.position = Vector3(0.38, 1.15, -0.72)
@@ -309,25 +317,47 @@ func _build_fps_viewmodel() -> void:
 	fps_gun_root.position = Vector3(0.24, -0.20, -0.42)
 	camera.add_child(fps_gun_root)
 
-	var gun_scene: PackedScene = load("res://assets/models/blaster.glb")
-	if gun_scene:
-		var gun_inst := gun_scene.instantiate()
-		gun_inst.scale = Vector3.ONE * 0.45
-		fps_gun_root.add_child(gun_inst)
-
 	fps_gun_accent_mat = StandardMaterial3D.new()
-	fps_gun_accent_mat.albedo_color = Color(0.15, 0.95, 1.0)
+	fps_gun_accent_mat.albedo_color = Color(1.0, 0.78, 0.22)
 	fps_gun_accent_mat.emission_enabled = true
-	fps_gun_accent_mat.emission = Color(0.15, 0.95, 1.0)
+	fps_gun_accent_mat.emission = Color(1.0, 0.78, 0.22)
 	fps_gun_accent_mat.emission_energy_multiplier = 2.4
 
 	var strip := MeshInstance3D.new()
 	var s_box := BoxMesh.new()
-	s_box.size = Vector3(0.05, 0.025, 0.22)
+	s_box.size = Vector3(0.04, 0.02, 0.20)
 	strip.mesh = s_box
 	strip.material_override = fps_gun_accent_mat
-	strip.position = Vector3(0.0, 0.06, -0.05)
+	strip.position = Vector3(0.0, 0.07, -0.04)
 	fps_gun_root.add_child(strip)
+	_swap_weapon_models()
+
+
+func _swap_weapon_models() -> void:
+	var cfg: Dictionary = WEAPON_CFG[current_weapon]
+	var gun_scene: PackedScene = load(str(cfg["path"]))
+	if fps_gun_root and gun_scene:
+		if fps_gun_mesh and is_instance_valid(fps_gun_mesh):
+			fps_gun_mesh.queue_free()
+		fps_gun_mesh = gun_scene.instantiate()
+		fps_gun_mesh.scale = Vector3.ONE * float(cfg["scale"])
+		fps_gun_root.add_child(fps_gun_mesh)
+	if world_gun_root and gun_scene:
+		if world_gun_mesh and is_instance_valid(world_gun_mesh):
+			world_gun_mesh.queue_free()
+		world_gun_mesh = gun_scene.instantiate()
+		world_gun_mesh.scale = Vector3.ONE * (float(cfg["scale"]) * 1.18)
+		world_gun_root.add_child(world_gun_mesh)
+	if fps_gun_accent_mat:
+		var col: Color = cfg["color"]
+		fps_gun_accent_mat.albedo_color = col
+		fps_gun_accent_mat.emission = col
+
+
+func _select_weapon(w: WeaponType) -> void:
+	current_weapon = w
+	_swap_weapon_models()
+	weapon_changed.emit(str(WEAPON_CFG[w]["label"]))
 
 
 func _apply_pov_mode() -> void:
@@ -344,28 +374,22 @@ func _apply_pov_mode() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_1:
-			current_weapon = WeaponType.PULSE_RIFLE
-			if fps_gun_accent_mat:
-				fps_gun_accent_mat.albedo_color = Color(0.15, 0.95, 1.0)
-				fps_gun_accent_mat.emission = Color(0.15, 0.95, 1.0)
-			weapon_changed.emit("1: PULSE RIFLE")
+			_select_weapon(WeaponType.ASSAULT_RIFLE)
 		elif event.keycode == KEY_2:
-			current_weapon = WeaponType.RAILGUN
-			if fps_gun_accent_mat:
-				fps_gun_accent_mat.albedo_color = Color(0.15, 0.95, 0.65)
-				fps_gun_accent_mat.emission = Color(0.15, 0.95, 0.65)
-			weapon_changed.emit("2: QUAKE RAILGUN")
+			_select_weapon(WeaponType.SHOTGUN)
 		elif event.keycode == KEY_3:
-			current_weapon = WeaponType.ROCKET
-			if fps_gun_accent_mat:
-				fps_gun_accent_mat.albedo_color = Color(1.0, 0.55, 0.12)
-				fps_gun_accent_mat.emission = Color(1.0, 0.55, 0.12)
-			weapon_changed.emit("3: ROCKET LAUNCHER")
+			_select_weapon(WeaponType.RAILGUN)
+		elif event.keycode == KEY_4:
+			_select_weapon(WeaponType.ROCKET)
 	elif event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * 0.0032
 		pitch = clamp(pitch - event.relative.y * 0.0026, -0.75, 0.35)
 	elif event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_select_weapon(((int(current_weapon) + 1) % 4) as WeaponType)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_select_weapon(((int(current_weapon) + 3) % 4) as WeaponType)
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 				Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 			else:
@@ -529,32 +553,49 @@ func _quake_accelerate(wish_dir: Vector3, wish_speed: float, accel: float, delta
 
 func _fire_emp() -> void:
 	muzzle_timer = 0.06
-	recoil_offset = 0.08
 	shots_fired_recent = min(5.0, shots_fired_recent + 1.0)
 	var aim_dir := -camera.global_transform.basis.z.normalized()
 	var spawn_pos := camera.global_position + aim_dir * 0.8 if first_person else global_position + Vector3(0.0, 1.35, 0.0) + aim_dir * 0.9
 
 	match current_weapon:
-		WeaponType.PULSE_RIFLE:
-			fire_cooldown = 0.15
-			SoundFX.play(self, "pulse", -9.0)
+		WeaponType.ASSAULT_RIFLE:
+			fire_cooldown = 0.11
+			recoil_offset = 0.05
+			SoundFX.play(self, "pulse", -10.0)
+			var spread := Vector3(randf_range(-0.014, 0.014), randf_range(-0.014, 0.014), randf_range(-0.014, 0.014))
 			var proj := EMPProjectile.new()
-			proj.damage = 28.0
+			proj.kind = EMPProjectile.ProjKind.BULLET
+			proj.damage = 22.0
 			proj.global_position = spawn_pos
-			proj.velocity = aim_dir * 48.0
+			proj.velocity = (aim_dir + spread).normalized() * 68.0
 			get_tree().current_scene.add_child(proj)
+		WeaponType.SHOTGUN:
+			fire_cooldown = 0.65
+			recoil_offset = 0.14
+			SoundFX.play(self, "shotgun", -6.0)
+			for _p in range(7):
+				var spread := Vector3(randf_range(-0.055, 0.055), randf_range(-0.04, 0.04), randf_range(-0.055, 0.055))
+				var pellet := EMPProjectile.new()
+				pellet.kind = EMPProjectile.ProjKind.PELLET
+				pellet.damage = 16.0
+				pellet.lifetime = 0.75
+				pellet.global_position = spawn_pos
+				pellet.velocity = (aim_dir + spread).normalized() * 58.0
+				get_tree().current_scene.add_child(pellet)
 		WeaponType.RAILGUN:
-			fire_cooldown = 0.72
+			fire_cooldown = 0.75
+			recoil_offset = 0.11
 			SoundFX.play(self, "rail", -7.0)
 			_fire_railgun_hitscan(spawn_pos, aim_dir)
 		WeaponType.ROCKET:
 			fire_cooldown = 0.85
+			recoil_offset = 0.15
 			SoundFX.play(self, "rocket", -7.0)
 			var rocket := EMPProjectile.new()
 			rocket.is_rocket = true
-			rocket.damage = 75.0
+			rocket.damage = 80.0
 			rocket.global_position = spawn_pos
-			rocket.velocity = aim_dir * 30.0
+			rocket.velocity = aim_dir * 32.0
 			get_tree().current_scene.add_child(rocket)
 
 

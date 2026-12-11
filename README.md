@@ -29,7 +29,10 @@ intel/
 │   │   ├── eve_idle.glb / eve_walk.glb / eve_run.glb / atlas_jump.glb # Eve mocap clips
 │   │   ├── robot.glb                      # Echo-Bot character (Idle/Walking/Running/Jump)
 │   │   ├── enemy_trooper.glb              # Textured rigged SquadUnit trooper (Idle/Walk/Run)
-│   │   ├── blaster.glb                    # 3D blaster viewmodel & world weapon
+│   │   ├── weapon_pulse.glb               # 1: Assault Rifle 3D model
+│   │   ├── blaster.glb                    # 2: Combat Shotgun 3D model
+│   │   ├── weapon_railgun.glb             # 3: Quake Railgun 3D model
+│   │   ├── weapon_rocket.glb              # 4: Rocket Launcher 3D model
 │   │   ├── grenade.glb                    # 3D rocket/shock projectile model
 │   │   └── crate.glb                      # 3D arena supply crate cover
 │   ├── scenes/Main.tscn                   # Main 3D world scene
@@ -64,7 +67,7 @@ intel/
 | `Space` | Jump |
 | `Shift` | Sprint (on foot) / Nitro Boost (in vehicle) |
 | `Left Mouse` | Fire Active Weapon (captures mouse look) |
-| `1 / 2 / 3` | Switch Weapon: Pulse Rifle / Quake Railgun (Hitscan) / Rocket Launcher (Splash + Rocket Jump) |
+| `1 / 2 / 3 / 4` or `Wheel` | Switch Gun: Assault Rifle / Combat Shotgun (7 pellets) / Railgun / Rocket Launcher |
 | `Right Mouse` | Toggle Mouse-Look Camera Capture |
 | `Left / Right Arrow` | Orbit 3rd-Person Camera (trackpad-friendly) |
 | `E` | Enter / Exit Eco-Cruiser (when nearby) |

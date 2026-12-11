@@ -13,6 +13,7 @@
 - [x] Normal rigged human character (`hero.glb` / `Xbot`) with `idle` / `walk` / `run` animations + `customize_appearance()` hook
 - [x] Eco-Cruiser vehicle (`Vehicle.gd`), Solar Energy Rings (`EnergyRing.gd`), light frosted-glass HUD (`HUD.gd`)
 - [x] Controls (`R` reset pos, `C` center camera, `F5` restart, `Esc`/`P` pause menu, `Tab` OpenVINO toggle)
+- [x] 4-gun realistic arsenal (`1-4` / Mouse Wheel): Assault Rifle (`weapon_pulse.glb` brass tracers), Combat Shotgun (`blaster.glb` 7-pellet spread), Railgun (`weapon_railgun.glb`), Rocket Launcher (`weapon_rocket.glb` + `grenade.glb`) + ricochet impact sparks
 - [x] Fixed `enemy_trooper.glb` forward facing + imported real 3D weapon & equipment `.glb` assets (`blaster.glb`, `grenade.glb`, `crate.glb`)
 - [x] Textured, rigged 3D enemy trooper (`enemy_trooper.glb`) with skeletal `Idle`/`Walk`/`Run` animations and tactical role halo
 - [x] Official `id-Software/DOOM` & `id-Software/Quake` reference repos cloned in `reference_sources/` (git-ignored) + Quake brick, Doom riveted steel, hazard stripe textures & Slipgate Archways
