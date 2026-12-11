@@ -16,6 +16,8 @@ var flank_side := 1.0
 
 var core_mat: StandardMaterial3D
 var role_label: Label3D
+var anim_player: AnimationPlayer
+var current_anim := ""
 
 
 func _ready() -> void:
@@ -29,7 +31,7 @@ func _ready() -> void:
 func _build_collision() -> void:
 	var col := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = 0.6
+	cap.radius = 0.55
 	cap.height = 1.85
 	col.shape = cap
 	col.position = Vector3(0.0, 0.95, 0.0)
@@ -37,96 +39,62 @@ func _build_collision() -> void:
 
 
 func _build_visuals() -> void:
-	var hull_mat := StandardMaterial3D.new()
-	hull_mat.albedo_color = Color(0.22, 0.25, 0.30)
-	hull_mat.roughness = 0.32
-	hull_mat.metallic = 0.55
-
-	var armor_mat := StandardMaterial3D.new()
-	armor_mat.albedo_color = Color(0.36, 0.40, 0.46)
-	armor_mat.roughness = 0.28
-	armor_mat.metallic = 0.65
+	var scene_res: PackedScene = load("res://assets/models/enemy_trooper.glb")
+	if scene_res:
+		var model := scene_res.instantiate()
+		model.scale = Vector3.ONE * 1.1
+		model.rotation.y = PI
+		add_child(model)
+		anim_player = _find_animation_player(model)
+		if anim_player:
+			for a_name in ["Idle", "Walk", "Run"]:
+				if anim_player.has_animation(a_name):
+					var anim := anim_player.get_animation(a_name)
+					if anim:
+						anim.loop_mode = Animation.LOOP_LINEAR
+			_play_anim("Idle")
 
 	core_mat = StandardMaterial3D.new()
 	core_mat.albedo_color = Color(0.95, 0.35, 0.2)
 	core_mat.emission_enabled = true
 	core_mat.emission = Color(0.95, 0.35, 0.2)
-	core_mat.emission_energy_multiplier = 2.0
+	core_mat.emission_energy_multiplier = 2.2
 
-	# Armored Mech Torso
-	var torso := MeshInstance3D.new()
-	var t_box := BoxMesh.new()
-	t_box.size = Vector3(0.95, 0.95, 0.65)
-	torso.mesh = t_box
-	torso.material_override = hull_mat
-	torso.position = Vector3(0.0, 1.25, 0.0)
-	add_child(torso)
-
-	# Chest Reactor Core
-	var core := MeshInstance3D.new()
-	var c_sph := SphereMesh.new()
-	c_sph.radius = 0.22
-	c_sph.height = 0.44
-	core.mesh = c_sph
-	core.material_override = core_mat
-	core.position = Vector3(0.0, 1.25, -0.32)
-	add_child(core)
-
-	# Shoulder Pauldrons & Twin Cannons
-	for sx in [-0.66, 0.66]:
-		var pauldron := MeshInstance3D.new()
-		var p_box := BoxMesh.new()
-		p_box.size = Vector3(0.42, 0.42, 0.56)
-		pauldron.mesh = p_box
-		pauldron.material_override = armor_mat
-		pauldron.position = Vector3(sx, 1.58, 0.0)
-		add_child(pauldron)
-
-		var cannon := MeshInstance3D.new()
-		var can_cyl := CylinderMesh.new()
-		can_cyl.top_radius = 0.1
-		can_cyl.bottom_radius = 0.12
-		can_cyl.height = 0.65
-		cannon.mesh = can_cyl
-		cannon.material_override = hull_mat
-		cannon.rotation.x = PI * 0.5
-		cannon.position = Vector3(sx, 1.58, -0.36)
-		add_child(cannon)
-
-	# Heavy Legs
-	for lx in [-0.28, 0.28]:
-		var leg := MeshInstance3D.new()
-		var l_box := BoxMesh.new()
-		l_box.size = Vector3(0.32, 0.78, 0.36)
-		leg.mesh = l_box
-		leg.material_override = armor_mat
-		leg.position = Vector3(lx, 0.39, 0.0)
-		add_child(leg)
-
-	# Helmet + Glowing Visor
-	var head := MeshInstance3D.new()
-	var h_box := BoxMesh.new()
-	h_box.size = Vector3(0.48, 0.42, 0.48)
-	head.mesh = h_box
-	head.material_override = armor_mat
-	head.position = Vector3(0.0, 1.92, 0.0)
-	add_child(head)
-
-	var visor := MeshInstance3D.new()
-	var v_box := BoxMesh.new()
-	v_box.size = Vector3(0.42, 0.16, 0.12)
-	visor.mesh = v_box
-	visor.material_override = core_mat
-	visor.position = Vector3(0.0, 1.92, -0.24)
-	add_child(visor)
+	# Tactical Role Halo above head
+	var halo := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.28
+	torus.outer_radius = 0.38
+	halo.mesh = torus
+	halo.material_override = core_mat
+	halo.position = Vector3(0.0, 2.22, 0.0)
+	add_child(halo)
 
 	role_label = Label3D.new()
-	role_label.position = Vector3(0.0, 2.55, 0.0)
+	role_label.position = Vector3(0.0, 2.60, 0.0)
 	role_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	role_label.font_size = 38
 	role_label.outline_size = 6
 	role_label.text = "SCRIPTED"
 	add_child(role_label)
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found:
+			return found
+	return null
+
+
+func _play_anim(anim_name: String) -> void:
+	if not anim_player or current_anim == anim_name:
+		return
+	if anim_player.has_animation(anim_name):
+		anim_player.play(anim_name, 0.15)
+		current_anim = anim_name
 
 
 func set_role(new_role: Role) -> void:
@@ -200,6 +168,14 @@ func _physics_process(delta: float) -> void:
 		velocity.z = lerpf(velocity.z, 0.0, delta * 6.0)
 
 	move_and_slide()
+
+	var h_spd := Vector2(velocity.x, velocity.z).length()
+	if h_spd > 8.5:
+		_play_anim("Run")
+	elif h_spd > 1.0:
+		_play_anim("Walk")
+	else:
+		_play_anim("Idle")
 
 	fire_timer -= delta
 	if fire_timer <= 0.0 and global_position.distance_to(target_pos) < 28.0:

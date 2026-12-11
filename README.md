@@ -27,7 +27,8 @@ intel/
 │   │   ├── hero.glb                       # Sophia character (Idle/Run/Jump/Fall)
 │   │   ├── eve.glb                        # Eve Mixamo character mesh
 │   │   ├── eve_idle.glb / eve_walk.glb / eve_run.glb / atlas_jump.glb # Eve mocap clips
-│   │   └── robot.glb                      # Echo-Bot character (Idle/Walking/Running/Jump)
+│   │   ├── robot.glb                      # Echo-Bot character (Idle/Walking/Running/Jump)
+│   │   └── enemy_trooper.glb              # Textured rigged SquadUnit trooper (Idle/Walk/Run)
 │   ├── scenes/Main.tscn                   # Main 3D world scene
 │   └── scripts/
 │       ├── SoundFX.gd                     # Procedural Doom/Quake PCM16 audio synthesizer

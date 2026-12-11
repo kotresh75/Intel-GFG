@@ -87,7 +87,7 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
 | `EMPProjectile.gd` | `EMPProjectile` | `Area3D` projectile supporting rapid Pulse bolts, enemy plasma, and splash-damage Rockets with Quake-style rocket-jump knockback. |
 | `Vehicle.gd` | `CyberVehicle` | `CharacterBody3D` sunlit Eco-Cruiser with nitro boost and steering. |
 | `EnergyRing.gd` | `EnergyRing` | `Area3D` golden solar energy ring that restores +25 Vitality and +200 Score when collected. |
-| `SquadUnit.gd` | `SquadUnit` | Armored `CharacterBody3D` arena mech (shoulder pauldrons, twin cannons, glowing core) with overhead `Label3D` role badge (`SCRIPTED`, `INTERCEPT`, `FLANK`, `GUARD`, `SWARM`) driven by OpenVINO weights. |
+| `SquadUnit.gd` | `SquadUnit` | Rigged, textured `CharacterBody3D` trooper (`res://assets/models/enemy_trooper.glb`) with `Idle`/`Walk`/`Run` animations, glowing tactical role halo, and overhead `Label3D` role badge (`SCRIPTED`, `INTERCEPT`, `FLANK`, `GUARD`, `SWARM`) driven by OpenVINO weights. |
 | `OpenVINOClient.gd` | `OpenVINOClient` | `WebSocketPeer` client connecting to `ws://127.0.0.1:8000/infer` with auto-reconnect. |
 | `HUD.gd` | `CyberHUD` | Light frosted-glass `CanvasLayer` UI with center Doom/Quake Crosshair, Hero/Vehicle stats, Wave/Score counters, bottom-right **Live AI Radar**, Pause/Game Over overlays, and **Intel OpenVINO Telemetry**. |
 | `GameManager.gd` | `GameManager` | Sets up `ProceduralSkyMaterial` + warm sun, wave spawning, 0.25s OpenVINO telemetry ticks, squad role assignment, `Tab` AI toggle, and Game Over handling. |
