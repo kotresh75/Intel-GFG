@@ -76,6 +76,7 @@ func _setup_entities() -> void:
 	player.pulse_triggered.connect(_on_pulse_wave)
 	player.hp_changed.connect(_on_player_hp_changed)
 	player.damage_taken.connect(func() -> void: hud.trigger_damage_flash())
+	player.scope_changed.connect(func(active: bool) -> void: hud.set_sniper_scope(active))
 	player.weapon_changed.connect(func(w_name: String) -> void:
 		hud.set_weapon_label(w_name)
 		hud.show_banner(w_name)

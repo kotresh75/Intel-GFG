@@ -19,7 +19,19 @@ var pause_panel: PanelContainer
 var game_over_panel: PanelContainer
 var radar: RadarView
 var crosshair: CrosshairView
+var sniper_scope: SniperScopeView
 var damage_flash: ColorRect
+
+
+class SniperScopeView extends Control:
+	func _draw() -> void:
+		var c := size * 0.5
+		var rad := minf(size.x, size.y) * 0.42
+		draw_arc(c, rad, 0.0, TAU, 72, Color(0.05, 0.08, 0.10, 0.96), 44.0)
+		draw_arc(c, rad - 20.0, 0.0, TAU, 72, Color(0.12, 0.85, 0.65, 0.9), 2.5)
+		draw_line(Vector2(c.x - rad, c.y), Vector2(c.x + rad, c.y), Color(0.08, 0.12, 0.14, 0.85), 1.5)
+		draw_line(Vector2(c.x, c.y - rad), Vector2(c.x, c.y + rad), Color(0.08, 0.12, 0.14, 0.85), 1.5)
+		draw_circle(c, 3.0, Color(1.0, 0.25, 0.25))
 var weapon_label_str := "1: ASSAULT RIFLE"
 
 
@@ -129,7 +141,7 @@ func _build_ui() -> void:
 	var bot_panel := _make_panel(0.0, 1.0, 0.0, 1.0, 16, -110, 680, -16)
 	controls_label = Label.new()
 	controls_label.modulate = TEXT_DARK
-	controls_label.text = "WASD: Move/Drive | Space: Jump | Shift: Sprint/Boost | LMB: Fire/Melee | 1-5 / Wheel: Weapon | F: 1st/3rd POV\nE: Eco-Cruiser | Q: Wave | V: Character | C: Camera | R: Reset | F5: Restart | Esc/P: Pause | Tab: AI"
+	controls_label.text = "WASD: Move/Drive | Space: Jump | Shift: Sprint/Boost | LMB: Fire/Melee | RMB: Scope (Rifle/Sniper)\n1-5 / Wheel: Weapon | F: 1st/3rd POV | E: Eco-Cruiser | Q: Wave | V: Character | R: Reset | Esc/P: Pause | Tab: AI"
 	bot_panel.add_child(controls_label)
 
 	# Bottom-right Live AI Radar
@@ -156,6 +168,12 @@ func _build_ui() -> void:
 	crosshair.offset_bottom = 16
 	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(crosshair)
+
+	sniper_scope = SniperScopeView.new()
+	sniper_scope.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sniper_scope.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sniper_scope.visible = false
+	add_child(sniper_scope)
 
 	# Doom-style red damage flash overlay
 	damage_flash = ColorRect.new()
@@ -249,6 +267,11 @@ func update_player_stats(hp: float, armor: float, fuel: float, in_vehicle: bool,
 	stats_label.text = "ECHOSTRIKE 3D\nHP: %d | ARMOR: %d%s\nWEAPON/MODE: %s\nENERGY WAVE: %s" % [
 		int(hp), int(armor), extra_str, mode_str, pulse_str
 	]
+
+
+func set_sniper_scope(active: bool) -> void:
+	sniper_scope.visible = active
+	crosshair.visible = not active
 
 
 func set_weapon_label(w_name: String) -> void:

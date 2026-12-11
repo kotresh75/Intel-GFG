@@ -5,6 +5,7 @@ signal hp_changed(hp: float, max_hp: float)
 signal armor_changed(armor: float, max_armor: float)
 signal damage_taken()
 signal weapon_changed(weapon_name: String)
+signal scope_changed(sniper_scope_active: bool)
 signal pulse_triggered(pos: Vector3)
 signal vehicle_toggle_requested()
 
@@ -83,10 +84,10 @@ var spring_arm: SpringArm3D
 var camera: Camera3D
 var fps_gun_root: Node3D
 var fps_gun_mesh: Node3D
-var fps_left_hand: Node3D
 var world_gun_root: Node3D
 var world_gun_mesh: Node3D
 var first_person := true
+var is_scoping := false
 var recoil_offset := 0.0
 var melee_swing := 0.0
 var anim_player: AnimationPlayer
@@ -319,78 +320,32 @@ func _build_fps_viewmodel() -> void:
 	fps_gun_root.position = Vector3(0.24, -0.22, -0.44)
 	camera.add_child(fps_gun_root)
 
-	# Right FPS forearm + hand gripping the weapon
+	# Smooth organic CapsuleMesh forearm & rounded hand (non-boxy)
 	var sleeve_mat := StandardMaterial3D.new()
 	sleeve_mat.albedo_color = Color(0.18, 0.22, 0.28)
-	sleeve_mat.roughness = 0.7
+	sleeve_mat.roughness = 0.72
 	var skin_mat := StandardMaterial3D.new()
 	skin_mat.albedo_color = Color(0.88, 0.70, 0.56)
-	skin_mat.roughness = 0.65
+	skin_mat.roughness = 0.62
 
 	var r_arm := MeshInstance3D.new()
-	var ra_box := BoxMesh.new()
-	ra_box.size = Vector3(0.08, 0.08, 0.28)
-	r_arm.mesh = ra_box
+	var ra_cap := CapsuleMesh.new()
+	ra_cap.radius = 0.042
+	ra_cap.height = 0.30
+	r_arm.mesh = ra_cap
 	r_arm.material_override = sleeve_mat
-	r_arm.position = Vector3(0.03, -0.09, 0.16)
-	r_arm.rotation_degrees = Vector3(12, -10, 0)
+	r_arm.position = Vector3(0.03, -0.10, 0.16)
+	r_arm.rotation_degrees = Vector3(78, -10, 0)
 	fps_gun_root.add_child(r_arm)
 
 	var r_hand := MeshInstance3D.new()
-	var rh_box := BoxMesh.new()
-	rh_box.size = Vector3(0.065, 0.075, 0.09)
-	r_hand.mesh = rh_box
+	var rh_sph := SphereMesh.new()
+	rh_sph.radius = 0.042
+	rh_sph.height = 0.085
+	r_hand.mesh = rh_sph
 	r_hand.material_override = skin_mat
 	r_hand.position = Vector3(0.0, -0.05, 0.02)
 	fps_gun_root.add_child(r_hand)
-
-	# Left FPS hand holding tactical AI phone
-	fps_left_hand = Node3D.new()
-	fps_left_hand.position = Vector3(-0.26, -0.24, -0.40)
-	fps_left_hand.rotation_degrees = Vector3(-18, 22, -8)
-	camera.add_child(fps_left_hand)
-
-	var l_arm := MeshInstance3D.new()
-	var la_box := BoxMesh.new()
-	la_box.size = Vector3(0.08, 0.08, 0.28)
-	l_arm.mesh = la_box
-	l_arm.material_override = sleeve_mat
-	l_arm.position = Vector3(-0.04, -0.08, 0.16)
-	fps_left_hand.add_child(l_arm)
-
-	var l_hand := MeshInstance3D.new()
-	var lh_box := BoxMesh.new()
-	lh_box.size = Vector3(0.07, 0.075, 0.085)
-	l_hand.mesh = lh_box
-	l_hand.material_override = skin_mat
-	l_hand.position = Vector3(0.0, -0.02, 0.02)
-	fps_left_hand.add_child(l_hand)
-
-	# Tactical Smartphone in left hand
-	var phone_body := MeshInstance3D.new()
-	var pb_box := BoxMesh.new()
-	pb_box.size = Vector3(0.095, 0.165, 0.014)
-	phone_body.mesh = pb_box
-	var p_mat := StandardMaterial3D.new()
-	p_mat.albedo_color = Color(0.10, 0.12, 0.15)
-	p_mat.metallic = 0.6
-	p_mat.roughness = 0.3
-	phone_body.material_override = p_mat
-	phone_body.position = Vector3(0.0, 0.03, 0.0)
-	fps_left_hand.add_child(phone_body)
-
-	var phone_screen := MeshInstance3D.new()
-	var ps_box := BoxMesh.new()
-	ps_box.size = Vector3(0.082, 0.145, 0.004)
-	phone_screen.mesh = ps_box
-	var scr_mat := StandardMaterial3D.new()
-	scr_mat.albedo_color = Color(0.12, 0.85, 0.65)
-	scr_mat.emission_enabled = true
-	scr_mat.emission = Color(0.12, 0.85, 0.65)
-	scr_mat.emission_energy_multiplier = 1.6
-	phone_screen.material_override = scr_mat
-	phone_screen.position = Vector3(0.0, 0.03, 0.008)
-	fps_left_hand.add_child(phone_screen)
 
 	_swap_weapon_models()
 
@@ -398,27 +353,72 @@ func _build_fps_viewmodel() -> void:
 func _build_melee_blade() -> Node3D:
 	var root := Node3D.new()
 	var grip_mat := StandardMaterial3D.new()
-	grip_mat.albedo_color = Color(0.14, 0.14, 0.16)
+	grip_mat.albedo_color = Color(0.12, 0.13, 0.15)
+	grip_mat.roughness = 0.6
+	var guard_mat := StandardMaterial3D.new()
+	guard_mat.albedo_color = Color(0.25, 0.27, 0.30)
+	guard_mat.metallic = 0.8
 	var steel_mat := StandardMaterial3D.new()
-	steel_mat.albedo_color = Color(0.82, 0.86, 0.90)
-	steel_mat.metallic = 0.85
-	steel_mat.roughness = 0.2
+	steel_mat.albedo_color = Color(0.84, 0.88, 0.92)
+	steel_mat.metallic = 0.92
+	steel_mat.roughness = 0.16
 
+	# Rounded tactical grip
 	var grip := MeshInstance3D.new()
-	var g_box := BoxMesh.new()
-	g_box.size = Vector3(0.03, 0.11, 0.04)
-	grip.mesh = g_box
+	var g_cyl := CylinderMesh.new()
+	g_cyl.top_radius = 0.017
+	g_cyl.bottom_radius = 0.020
+	g_cyl.height = 0.12
+	grip.mesh = g_cyl
 	grip.material_override = grip_mat
 	grip.position = Vector3(0.0, -0.02, 0.0)
 	root.add_child(grip)
 
+	# Cross-guard
+	var guard := MeshInstance3D.new()
+	var gd_cyl := CylinderMesh.new()
+	gd_cyl.top_radius = 0.012
+	gd_cyl.bottom_radius = 0.012
+	gd_cyl.height = 0.075
+	guard.mesh = gd_cyl
+	guard.material_override = guard_mat
+	guard.rotation.x = PI * 0.5
+	guard.position = Vector3(0.0, 0.045, 0.0)
+	root.add_child(guard)
+
+	# Sculpted bevelled combat knife blade (ArrayMesh with pointed tip)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var base_y := 0.05
+	var mid_y := 0.20
+	var tip_y := 0.31
+	var half_w := 0.022
+	var half_t := 0.005
+	var spine_z := half_w
+	var edge_z := -half_w
+	var tip_p := Vector3(0.0, tip_y, 0.0)
+	var p_fl := Vector3(-half_t, base_y, spine_z)
+	var p_fr := Vector3(half_t, base_y, spine_z)
+	var p_eb := Vector3(0.0, base_y, edge_z)
+	var m_fl := Vector3(-half_t * 0.8, mid_y, spine_z * 0.9)
+	var m_fr := Vector3(half_t * 0.8, mid_y, spine_z * 0.9)
+	var m_eb := Vector3(0.0, mid_y, edge_z * 0.85)
+
+	for tri in [
+		[p_fl, m_fl, m_eb], [p_fl, m_eb, p_eb],
+		[p_fr, m_eb, m_fr], [p_fr, p_eb, m_eb],
+		[p_fl, p_fr, m_fr], [p_fl, m_fr, m_fl],
+		[m_fl, tip_p, m_eb], [m_fr, m_eb, tip_p], [m_fl, m_fr, tip_p],
+	]:
+		st.add_vertex(tri[0])
+		st.add_vertex(tri[1])
+		st.add_vertex(tri[2])
+	st.generate_normals()
+
 	var blade := MeshInstance3D.new()
-	var b_box := BoxMesh.new()
-	b_box.size = Vector3(0.015, 0.24, 0.05)
-	blade.mesh = b_box
+	blade.mesh = st.commit()
 	blade.material_override = steel_mat
-	blade.position = Vector3(0.0, 0.14, -0.01)
-	blade.rotation_degrees = Vector3(-18, 0, 0)
+	blade.rotation_degrees = Vector3(-16, 0, 0)
 	root.add_child(blade)
 	return root
 
@@ -455,6 +455,7 @@ func _swap_weapon_models() -> void:
 func _select_weapon(w: WeaponType) -> void:
 	current_weapon = w
 	_swap_weapon_models()
+	scope_changed.emit(is_scoping and current_weapon == WeaponType.RAILGUN)
 	weapon_changed.emit(str(WEAPON_CFG[w]["label"]))
 
 
@@ -464,9 +465,8 @@ func _apply_pov_mode() -> void:
 	if camera:
 		camera.position = Vector3.ZERO if first_person else Vector3(0.55, 0.2, 0.0)
 	if fps_gun_root:
-		fps_gun_root.visible = first_person and not in_vehicle
-	if fps_left_hand:
-		fps_left_hand.visible = first_person and not in_vehicle
+		var hide_for_sniper_scope := is_scoping and current_weapon == WeaponType.RAILGUN
+		fps_gun_root.visible = first_person and not in_vehicle and not hide_for_sniper_scope
 	if visual_root:
 		visual_root.visible = not first_person and not in_vehicle
 
@@ -486,18 +486,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * 0.0032
 		pitch = clamp(pitch - event.relative.y * 0.0026, -0.75, 0.35)
-	elif event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_select_weapon(((int(current_weapon) + 1) % 5) as WeaponType)
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_select_weapon(((int(current_weapon) + 4) % 5) as WeaponType)
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
-				Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-			else:
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			is_scoping = event.pressed and first_person and not in_vehicle and (current_weapon == WeaponType.ASSAULT_RIFLE or current_weapon == WeaponType.RAILGUN)
+			scope_changed.emit(is_scoping and current_weapon == WeaponType.RAILGUN)
+		elif event.pressed:
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_select_weapon(((int(current_weapon) + 1) % 5) as WeaponType)
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_select_weapon(((int(current_weapon) + 4) % 5) as WeaponType)
+			elif event.button_index == MOUSE_BUTTON_LEFT and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-		elif event.button_index == MOUSE_BUTTON_LEFT and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
-			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
 func _physics_process(delta: float) -> void:
@@ -530,10 +529,10 @@ func _physics_process(delta: float) -> void:
 
 	if in_vehicle:
 		visible = false
+		is_scoping = false
+		scope_changed.emit(false)
 		if fps_gun_root:
 			fps_gun_root.visible = false
-		if fps_left_hand:
-			fps_left_hand.visible = false
 		return
 
 	visible = true
@@ -582,13 +581,21 @@ func _physics_process(delta: float) -> void:
 	recoil_offset = lerpf(recoil_offset, 0.0, delta * 14.0)
 	melee_swing = lerpf(melee_swing, 0.0, delta * 12.0)
 	if fps_gun_root:
-		fps_gun_root.position = Vector3(0.24 + cos(bob_phase * 0.5) * 0.01, -0.22 + sin(bob_phase) * 0.012, -0.44 + recoil_offset - melee_swing * 0.18)
+		var ads_active := is_scoping and current_weapon == WeaponType.ASSAULT_RIFLE
+		var base_gx := 0.0 if ads_active else 0.24
+		var base_gy := -0.15 if ads_active else -0.22
+		var base_gz := -0.34 if ads_active else -0.44
+		var target_gpos := Vector3(base_gx + cos(bob_phase * 0.5) * 0.008, base_gy + sin(bob_phase) * 0.01, base_gz + recoil_offset - melee_swing * 0.18)
+		fps_gun_root.position = fps_gun_root.position.lerp(target_gpos, delta * 16.0)
 		fps_gun_root.rotation_degrees = Vector3(-melee_swing * 45.0, melee_swing * 28.0, 0.0)
-	if fps_left_hand:
-		fps_left_hand.position = Vector3(-0.26 - cos(bob_phase * 0.5) * 0.008, -0.24 + sin(bob_phase) * 0.009, -0.40)
+
 	var base_fov := 78.0 if first_person else 68.0
 	var target_fov := clampf(base_fov + maxf(0.0, h_spd - WALK_SPEED) * 0.75, base_fov, base_fov + 14.0)
-	camera.fov = lerpf(camera.fov, target_fov, delta * 8.0)
+	if is_scoping and current_weapon == WeaponType.RAILGUN:
+		target_fov = 26.0
+	elif is_scoping and current_weapon == WeaponType.ASSAULT_RIFLE:
+		target_fov = 54.0
+	camera.fov = lerpf(camera.fov, target_fov, delta * 12.0)
 
 	# Smoothly restore hero scale & apply airborne jump pose/tilt
 	if hero_model:

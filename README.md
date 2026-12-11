@@ -66,9 +66,9 @@ intel/
 | `W A S D` | Move on foot / Drive & steer Eco-Cruiser |
 | `Space` | Jump |
 | `Shift` | Sprint (on foot) / Nitro Boost (in vehicle) |
-| `Left Mouse` | Fire Active Weapon (captures mouse look) |
-| `1–5` or `Wheel` | Switch Weapon: Assault Rifle / Combat Shotgun / Railgun / Heavy Launcher / Tactical Blade (Melee) |
-| `Right Mouse` | Toggle Mouse-Look Camera Capture |
+| `Left Mouse` | Fire Active Weapon / Melee Slash (captures mouse look) |
+| `1–5` or `Wheel` | Switch Weapon: Assault Rifle / Combat Shotgun / Railgun / Heavy Launcher / Combat Knife |
+| `Right Mouse (Hold)` | Aim Down Sights / Scope Zoom (Assault Rifle & Sniper Railgun) |
 | `Left / Right Arrow` | Orbit 3rd-Person Camera (trackpad-friendly) |
 | `E` | Enter / Exit Eco-Cruiser (when nearby) |
 | `Q` | Discharge Solar Energy Wave |
