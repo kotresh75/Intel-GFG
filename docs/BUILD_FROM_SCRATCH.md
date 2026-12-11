@@ -81,8 +81,8 @@ Download `Godot_v4.3-stable_linux.x86_64.zip` (or the Windows 64-bit zip for Win
 | Script | Class Name | Responsibility |
 | :--- | :--- | :--- |
 | `SoundFX.gd` | `SoundFX` | Procedural `AudioStreamWAV` synthesizer for Pulse, Railgun, Rocket, Explosion, Jump, Pickup, and Hit sounds (zero external audio files). |
-| `TextureUtils.gd` | `TextureUtils` | Generates seamless `FastNoiseLite` PBR textures (grass, stone roads, bark, leaves) and architectural window-grid facades. |
-| `CityBuilder.gd` | `CityBuilder` | Builds a multi-level Quake/Doom 3D combat arena with central steel battle pit, 4 elevated corner fortresses with walkable ramps, high bridges, tactical cover pillars, glowing Jump Pads (`Area3D`), and `ring_points`. |
+| `TextureUtils.gd` | `TextureUtils` | Generates seamless `FastNoiseLite` PBR textures, Quake staggered stone masonry (`make_quake_brick_material`), Doom riveted steel panels (`make_doom_panel_material`), and hazard stripes (`make_hazard_stripe_material`). |
+| `CityBuilder.gd` | `CityBuilder` | Builds a multi-level Quake/Doom 3D combat arena with central hazard-rimmed steel platform, 4 elevated stone fortresses with walkable ramps, high bridges, Quake Slipgate Archways, tactical pillars, glowing Jump Pads (`Area3D`), and `ring_points`. |
 | `Player.gd` | `PlayerHero` | Multi-character controller (`sophia`, `eve`, `bot`) with Quake-style `PM_Friction`/`PM_Accelerate`/`PM_AirAccelerate` strafe-jumping, view bobbing, dynamic speed FOV, Armor (50% absorption), and 3 weapons (`1` Pulse Rifle, `2` Hitscan Railgun, `3` Rocket Launcher). |
 | `EMPProjectile.gd` | `EMPProjectile` | `Area3D` projectile supporting rapid Pulse bolts, enemy plasma, and splash-damage Rockets with Quake-style rocket-jump knockback. |
 | `Vehicle.gd` | `CyberVehicle` | `CharacterBody3D` sunlit Eco-Cruiser with nitro boost and steering. |

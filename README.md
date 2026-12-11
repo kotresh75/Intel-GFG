@@ -44,6 +44,7 @@ intel/
 ├── docs/
 │   ├── BUILD_FROM_SCRATCH.md              # Step-by-step guide to rebuild from zero
 │   └── PLANS.md                           # Upcoming targets, milestones & hackathon roadmap
+├── reference_sources/                     # Local git-ignored id-Software/DOOM & Quake repos
 ├── run_linux.sh                           # Start OpenVINO server + Godot 4.3 on Linux
 ├── setup_windows.bat                      # Create .venv, install OpenVINO, build models (Win)
 └── launch_windows.bat                     # Start OpenVINO server + game on Windows

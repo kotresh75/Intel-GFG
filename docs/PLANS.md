@@ -13,6 +13,7 @@
 - [x] Normal rigged human character (`hero.glb` / `Xbot`) with `idle` / `walk` / `run` animations + `customize_appearance()` hook
 - [x] Eco-Cruiser vehicle (`Vehicle.gd`), Solar Energy Rings (`EnergyRing.gd`), light frosted-glass HUD (`HUD.gd`)
 - [x] Controls (`R` reset pos, `C` center camera, `F5` restart, `Esc`/`P` pause menu, `Tab` OpenVINO toggle)
+- [x] Official `id-Software/DOOM` & `id-Software/Quake` reference repos cloned in `reference_sources/` (git-ignored) + Quake brick, Doom riveted steel, hazard stripe textures & Slipgate Archways
 - [x] First-person Doom/Quake FPS mode (`F` toggle to 3rd-person) with weapon viewmodel, recoil, and procedural `SoundFX.gd` audio
 - [x] Authentic Doom/Quake source-code mechanics: `PM_Accelerate` / `PM_AirAccelerate` bunny-hopping, view bobbing, 3-weapon arsenal (`1` Pulse, `2` Hitscan Railgun, `3` Splash Rocket + Rocket Jump), Armor, and red damage flash
 - [x] Quake/Doom multi-level arena (`CityBuilder.gd` with ramps, bridges, cover pillars, Jump Pads), center crosshair (`HUD.gd`), blaster/muzzle flash (`Player.gd`), and armored mech `SquadUnit`s

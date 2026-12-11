@@ -13,3 +13,6 @@ game/.godot/
 # OS / Editor
 .DS_Store
 *.log
+
+# Local reference source code (id Software DOOM & Quake)
+reference_sources/

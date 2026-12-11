@@ -38,24 +38,20 @@ func _add_box(pos: Vector3, size: Vector3, mat: Material, with_collision: bool =
 
 
 func _create_arena_floor() -> void:
-	var stone_floor := TextureUtils.make_noise_material(
-		Color(0.68, 0.66, 0.60),
-		Color(0.80, 0.78, 0.72),
-		0.16,
-		0.1,
-		0.86
-	)
+	var stone_floor := TextureUtils.make_quake_brick_material(Color(0.70, 0.66, 0.58), Color(0.46, 0.43, 0.38))
 	_add_box(Vector3(0.0, -0.5, 0.0), Vector3(ARENA_HALF * 2.1, 1.0, ARENA_HALF * 2.1), stone_floor, true)
 
-	# Central Quake-style sunken/marked battle ring
-	var steel_mat := TextureUtils.make_noise_material(Color(0.38, 0.42, 0.46), Color(0.50, 0.54, 0.58), 0.25, 0.14, 0.55, 0.25)
-	_add_box(Vector3(0.0, 0.04, 0.0), Vector3(26.0, 0.08, 26.0), steel_mat, true)
+	# Central Doom/Quake steel battle octagon/platform with hazard rim
+	var steel_mat := TextureUtils.make_doom_panel_material(Color(0.36, 0.40, 0.45), Color(0.18, 0.20, 0.24), Color(0.75, 0.78, 0.82))
+	var hazard_mat := TextureUtils.make_hazard_stripe_material()
+	_add_box(Vector3(0.0, 0.03, 0.0), Vector3(27.0, 0.06, 27.0), hazard_mat, false)
+	_add_box(Vector3(0.0, 0.05, 0.0), Vector3(25.0, 0.10, 25.0), steel_mat, true)
 	ring_points.append(Vector3(0.0, 2.0, 0.0))
 
 
 func _create_fortress_platforms_and_ramps() -> void:
-	var stone_mat := TextureUtils.make_noise_material(Color(0.74, 0.70, 0.62), Color(0.86, 0.82, 0.74), 0.2, 0.1, 0.78)
-	var trim_mat := TextureUtils.make_noise_material(Color(0.28, 0.34, 0.38), Color(0.38, 0.44, 0.48), 0.3, 0.14, 0.5, 0.3)
+	var stone_mat := TextureUtils.make_quake_brick_material(Color(0.76, 0.71, 0.62), Color(0.50, 0.46, 0.40))
+	var trim_mat := TextureUtils.make_doom_panel_material(Color(0.30, 0.35, 0.40), Color(0.16, 0.18, 0.22), Color(0.72, 0.75, 0.78))
 
 	# 4 elevated corner fortresses with walkable ramps
 	var corners: Array[Vector3] = [
@@ -84,7 +80,8 @@ func _create_fortress_platforms_and_ramps() -> void:
 
 
 func _create_tactical_pillars() -> void:
-	var pillar_mat := TextureUtils.make_facade_material(Color(0.76, 0.74, 0.68), Color(0.24, 0.30, 0.34))
+	var pillar_mat := TextureUtils.make_quake_brick_material(Color(0.74, 0.70, 0.62), Color(0.48, 0.44, 0.38))
+	var cap_mat := TextureUtils.make_doom_panel_material(Color(0.32, 0.36, 0.42), Color(0.16, 0.18, 0.22), Color(0.75, 0.78, 0.82))
 	var positions := [
 		Vector3(-20.0, 4.0, 0.0), Vector3(20.0, 4.0, 0.0),
 		Vector3(0.0, 4.0, -20.0), Vector3(0.0, 4.0, 20.0),
@@ -93,7 +90,14 @@ func _create_tactical_pillars() -> void:
 	]
 	for p in positions:
 		_add_box(p, Vector3(4.5, p.y * 2.0, 4.5), pillar_mat, true)
+		_add_box(Vector3(p.x, p.y * 2.0 + 0.2, p.z), Vector3(4.9, 0.4, 4.9), cap_mat, false)
 		ring_points.append(Vector3(p.x + 6.0, 2.0, p.z + 6.0))
+
+	# 2 Quake Slipgate Archways framing the north/south battle lanes
+	for az in [-30.0, 30.0]:
+		_add_box(Vector3(-6.0, 3.5, az), Vector3(1.8, 7.0, 1.8), cap_mat, true)
+		_add_box(Vector3(6.0, 3.5, az), Vector3(1.8, 7.0, 1.8), cap_mat, true)
+		_add_box(Vector3(0.0, 7.2, az), Vector3(14.0, 1.6, 2.0), cap_mat, true)
 
 
 func _create_jump_pads() -> void:
@@ -135,7 +139,7 @@ func _create_jump_pads() -> void:
 
 
 func _create_arena_walls() -> void:
-	var wall_mat := TextureUtils.make_facade_material(Color(0.56, 0.58, 0.60), Color(0.28, 0.34, 0.38))
+	var wall_mat := TextureUtils.make_doom_panel_material(Color(0.54, 0.56, 0.60), Color(0.24, 0.26, 0.30), Color(0.78, 0.80, 0.84))
 	var half := ARENA_HALF
 	_add_box(Vector3(0.0, 6.0, -half), Vector3(half * 2.0, 12.0, 2.5), wall_mat, true)
 	_add_box(Vector3(0.0, 6.0, half), Vector3(half * 2.0, 12.0, 2.5), wall_mat, true)
