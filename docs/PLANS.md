@@ -13,6 +13,7 @@
 - [x] Normal rigged human character (`hero.glb` / `Xbot`) with `idle` / `walk` / `run` animations + `customize_appearance()` hook
 - [x] Eco-Cruiser vehicle (`Vehicle.gd`), Solar Energy Rings (`EnergyRing.gd`), light frosted-glass HUD (`HUD.gd`)
 - [x] Controls (`R` reset pos, `C` center camera, `F5` restart, `Esc`/`P` pause menu, `Tab` OpenVINO toggle)
+- [x] Removed floating gun bar; added 1st-person FPS right/left hands, left-hand tactical AI phone, and `5` Tactical Blade melee weapon
 - [x] Upgraded to realistic FPS weapon models (`fps-asset-kit`: Assault Rifle, Pump Shotgun, Sniper Railgun, Heavy Launcher) + spinning brass/red shell casing ejection
 - [x] 4-gun realistic arsenal (`1-4` / Mouse Wheel): Assault Rifle (`weapon_pulse.glb` brass tracers), Combat Shotgun (`blaster.glb` 7-pellet spread), Railgun (`weapon_railgun.glb`), Rocket Launcher (`weapon_rocket.glb` + `grenade.glb`) + ricochet impact sparks
 - [x] Fixed `enemy_trooper.glb` forward facing + imported real 3D weapon & equipment `.glb` assets (`blaster.glb`, `grenade.glb`, `crate.glb`)

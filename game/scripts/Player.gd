@@ -17,13 +17,14 @@ const QUAKE_AIR_ACCEL := 2.4
 const QUAKE_FRICTION := 6.0
 const QUAKE_STOP_SPEED := 2.5
 
-enum WeaponType { ASSAULT_RIFLE, SHOTGUN, RAILGUN, ROCKET }
+enum WeaponType { ASSAULT_RIFLE, SHOTGUN, RAILGUN, ROCKET, MELEE }
 
 const WEAPON_CFG := {
-	WeaponType.ASSAULT_RIFLE: {"label": "1: ASSAULT RIFLE", "path": "res://assets/models/weapon_pulse.glb", "color": Color(1.0, 0.78, 0.22), "scale": 0.88},
-	WeaponType.SHOTGUN: {"label": "2: COMBAT SHOTGUN", "path": "res://assets/models/blaster.glb", "color": Color(1.0, 0.48, 0.16), "scale": 0.92},
-	WeaponType.RAILGUN: {"label": "3: SNIPER RAILGUN", "path": "res://assets/models/weapon_railgun.glb", "color": Color(0.15, 0.95, 0.65), "scale": 0.82},
-	WeaponType.ROCKET: {"label": "4: HEAVY LAUNCHER", "path": "res://assets/models/weapon_rocket.glb", "color": Color(1.0, 0.28, 0.18), "scale": 0.82},
+	WeaponType.ASSAULT_RIFLE: {"label": "1: ASSAULT RIFLE", "path": "res://assets/models/weapon_pulse.glb", "scale": 0.88},
+	WeaponType.SHOTGUN: {"label": "2: COMBAT SHOTGUN", "path": "res://assets/models/blaster.glb", "scale": 0.92},
+	WeaponType.RAILGUN: {"label": "3: SNIPER RAILGUN", "path": "res://assets/models/weapon_railgun.glb", "scale": 0.82},
+	WeaponType.ROCKET: {"label": "4: HEAVY LAUNCHER", "path": "res://assets/models/weapon_rocket.glb", "scale": 0.82},
+	WeaponType.MELEE: {"label": "5: TACTICAL BLADE (MELEE)", "path": "", "scale": 1.0},
 }
 
 var max_hp := 100.0
@@ -82,11 +83,12 @@ var spring_arm: SpringArm3D
 var camera: Camera3D
 var fps_gun_root: Node3D
 var fps_gun_mesh: Node3D
+var fps_left_hand: Node3D
 var world_gun_root: Node3D
 var world_gun_mesh: Node3D
-var fps_gun_accent_mat: StandardMaterial3D
 var first_person := true
 var recoil_offset := 0.0
+var melee_swing := 0.0
 var anim_player: AnimationPlayer
 var current_anim := ""
 var current_char_id := "sophia"
@@ -314,44 +316,140 @@ func _build_camera() -> void:
 
 func _build_fps_viewmodel() -> void:
 	fps_gun_root = Node3D.new()
-	fps_gun_root.position = Vector3(0.24, -0.20, -0.42)
+	fps_gun_root.position = Vector3(0.24, -0.22, -0.44)
 	camera.add_child(fps_gun_root)
 
-	fps_gun_accent_mat = StandardMaterial3D.new()
-	fps_gun_accent_mat.albedo_color = Color(1.0, 0.78, 0.22)
-	fps_gun_accent_mat.emission_enabled = true
-	fps_gun_accent_mat.emission = Color(1.0, 0.78, 0.22)
-	fps_gun_accent_mat.emission_energy_multiplier = 2.4
+	# Right FPS forearm + hand gripping the weapon
+	var sleeve_mat := StandardMaterial3D.new()
+	sleeve_mat.albedo_color = Color(0.18, 0.22, 0.28)
+	sleeve_mat.roughness = 0.7
+	var skin_mat := StandardMaterial3D.new()
+	skin_mat.albedo_color = Color(0.88, 0.70, 0.56)
+	skin_mat.roughness = 0.65
 
-	var strip := MeshInstance3D.new()
-	var s_box := BoxMesh.new()
-	s_box.size = Vector3(0.04, 0.02, 0.20)
-	strip.mesh = s_box
-	strip.material_override = fps_gun_accent_mat
-	strip.position = Vector3(0.0, 0.07, -0.04)
-	fps_gun_root.add_child(strip)
+	var r_arm := MeshInstance3D.new()
+	var ra_box := BoxMesh.new()
+	ra_box.size = Vector3(0.08, 0.08, 0.28)
+	r_arm.mesh = ra_box
+	r_arm.material_override = sleeve_mat
+	r_arm.position = Vector3(0.03, -0.09, 0.16)
+	r_arm.rotation_degrees = Vector3(12, -10, 0)
+	fps_gun_root.add_child(r_arm)
+
+	var r_hand := MeshInstance3D.new()
+	var rh_box := BoxMesh.new()
+	rh_box.size = Vector3(0.065, 0.075, 0.09)
+	r_hand.mesh = rh_box
+	r_hand.material_override = skin_mat
+	r_hand.position = Vector3(0.0, -0.05, 0.02)
+	fps_gun_root.add_child(r_hand)
+
+	# Left FPS hand holding tactical AI phone
+	fps_left_hand = Node3D.new()
+	fps_left_hand.position = Vector3(-0.26, -0.24, -0.40)
+	fps_left_hand.rotation_degrees = Vector3(-18, 22, -8)
+	camera.add_child(fps_left_hand)
+
+	var l_arm := MeshInstance3D.new()
+	var la_box := BoxMesh.new()
+	la_box.size = Vector3(0.08, 0.08, 0.28)
+	l_arm.mesh = la_box
+	l_arm.material_override = sleeve_mat
+	l_arm.position = Vector3(-0.04, -0.08, 0.16)
+	fps_left_hand.add_child(l_arm)
+
+	var l_hand := MeshInstance3D.new()
+	var lh_box := BoxMesh.new()
+	lh_box.size = Vector3(0.07, 0.075, 0.085)
+	l_hand.mesh = lh_box
+	l_hand.material_override = skin_mat
+	l_hand.position = Vector3(0.0, -0.02, 0.02)
+	fps_left_hand.add_child(l_hand)
+
+	# Tactical Smartphone in left hand
+	var phone_body := MeshInstance3D.new()
+	var pb_box := BoxMesh.new()
+	pb_box.size = Vector3(0.095, 0.165, 0.014)
+	phone_body.mesh = pb_box
+	var p_mat := StandardMaterial3D.new()
+	p_mat.albedo_color = Color(0.10, 0.12, 0.15)
+	p_mat.metallic = 0.6
+	p_mat.roughness = 0.3
+	phone_body.material_override = p_mat
+	phone_body.position = Vector3(0.0, 0.03, 0.0)
+	fps_left_hand.add_child(phone_body)
+
+	var phone_screen := MeshInstance3D.new()
+	var ps_box := BoxMesh.new()
+	ps_box.size = Vector3(0.082, 0.145, 0.004)
+	phone_screen.mesh = ps_box
+	var scr_mat := StandardMaterial3D.new()
+	scr_mat.albedo_color = Color(0.12, 0.85, 0.65)
+	scr_mat.emission_enabled = true
+	scr_mat.emission = Color(0.12, 0.85, 0.65)
+	scr_mat.emission_energy_multiplier = 1.6
+	phone_screen.material_override = scr_mat
+	phone_screen.position = Vector3(0.0, 0.03, 0.008)
+	fps_left_hand.add_child(phone_screen)
+
 	_swap_weapon_models()
+
+
+func _build_melee_blade() -> Node3D:
+	var root := Node3D.new()
+	var grip_mat := StandardMaterial3D.new()
+	grip_mat.albedo_color = Color(0.14, 0.14, 0.16)
+	var steel_mat := StandardMaterial3D.new()
+	steel_mat.albedo_color = Color(0.82, 0.86, 0.90)
+	steel_mat.metallic = 0.85
+	steel_mat.roughness = 0.2
+
+	var grip := MeshInstance3D.new()
+	var g_box := BoxMesh.new()
+	g_box.size = Vector3(0.03, 0.11, 0.04)
+	grip.mesh = g_box
+	grip.material_override = grip_mat
+	grip.position = Vector3(0.0, -0.02, 0.0)
+	root.add_child(grip)
+
+	var blade := MeshInstance3D.new()
+	var b_box := BoxMesh.new()
+	b_box.size = Vector3(0.015, 0.24, 0.05)
+	blade.mesh = b_box
+	blade.material_override = steel_mat
+	blade.position = Vector3(0.0, 0.14, -0.01)
+	blade.rotation_degrees = Vector3(-18, 0, 0)
+	root.add_child(blade)
+	return root
 
 
 func _swap_weapon_models() -> void:
 	var cfg: Dictionary = WEAPON_CFG[current_weapon]
-	var gun_scene: PackedScene = load(str(cfg["path"]))
-	if fps_gun_root and gun_scene:
+	var path := str(cfg["path"])
+	if fps_gun_root:
 		if fps_gun_mesh and is_instance_valid(fps_gun_mesh):
 			fps_gun_mesh.queue_free()
-		fps_gun_mesh = gun_scene.instantiate()
-		fps_gun_mesh.scale = Vector3.ONE * float(cfg["scale"])
-		fps_gun_root.add_child(fps_gun_mesh)
-	if world_gun_root and gun_scene:
+		if path == "":
+			fps_gun_mesh = _build_melee_blade()
+		else:
+			var gun_scene: PackedScene = load(path)
+			if gun_scene:
+				fps_gun_mesh = gun_scene.instantiate()
+				fps_gun_mesh.scale = Vector3.ONE * float(cfg["scale"])
+		if fps_gun_mesh:
+			fps_gun_root.add_child(fps_gun_mesh)
+	if world_gun_root:
 		if world_gun_mesh and is_instance_valid(world_gun_mesh):
 			world_gun_mesh.queue_free()
-		world_gun_mesh = gun_scene.instantiate()
-		world_gun_mesh.scale = Vector3.ONE * (float(cfg["scale"]) * 1.18)
-		world_gun_root.add_child(world_gun_mesh)
-	if fps_gun_accent_mat:
-		var col: Color = cfg["color"]
-		fps_gun_accent_mat.albedo_color = col
-		fps_gun_accent_mat.emission = col
+		if path == "":
+			world_gun_mesh = _build_melee_blade()
+		else:
+			var gun_scene: PackedScene = load(path)
+			if gun_scene:
+				world_gun_mesh = gun_scene.instantiate()
+				world_gun_mesh.scale = Vector3.ONE * (float(cfg["scale"]) * 1.18)
+		if world_gun_mesh:
+			world_gun_root.add_child(world_gun_mesh)
 
 
 func _select_weapon(w: WeaponType) -> void:
@@ -367,6 +465,8 @@ func _apply_pov_mode() -> void:
 		camera.position = Vector3.ZERO if first_person else Vector3(0.55, 0.2, 0.0)
 	if fps_gun_root:
 		fps_gun_root.visible = first_person and not in_vehicle
+	if fps_left_hand:
+		fps_left_hand.visible = first_person and not in_vehicle
 	if visual_root:
 		visual_root.visible = not first_person and not in_vehicle
 
@@ -381,14 +481,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			_select_weapon(WeaponType.RAILGUN)
 		elif event.keycode == KEY_4:
 			_select_weapon(WeaponType.ROCKET)
+		elif event.keycode == KEY_5:
+			_select_weapon(WeaponType.MELEE)
 	elif event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * 0.0032
 		pitch = clamp(pitch - event.relative.y * 0.0026, -0.75, 0.35)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_select_weapon(((int(current_weapon) + 1) % 4) as WeaponType)
+			_select_weapon(((int(current_weapon) + 1) % 5) as WeaponType)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_select_weapon(((int(current_weapon) + 3) % 4) as WeaponType)
+			_select_weapon(((int(current_weapon) + 4) % 5) as WeaponType)
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 				Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -430,6 +532,8 @@ func _physics_process(delta: float) -> void:
 		visible = false
 		if fps_gun_root:
 			fps_gun_root.visible = false
+		if fps_left_hand:
+			fps_left_hand.visible = false
 		return
 
 	visible = true
@@ -476,8 +580,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		camera.position.y = lerpf(camera.position.y, base_cam_y, delta * 10.0)
 	recoil_offset = lerpf(recoil_offset, 0.0, delta * 14.0)
+	melee_swing = lerpf(melee_swing, 0.0, delta * 12.0)
 	if fps_gun_root:
-		fps_gun_root.position = Vector3(0.24 + cos(bob_phase * 0.5) * 0.01, -0.20 + sin(bob_phase) * 0.012, -0.42 + recoil_offset)
+		fps_gun_root.position = Vector3(0.24 + cos(bob_phase * 0.5) * 0.01, -0.22 + sin(bob_phase) * 0.012, -0.44 + recoil_offset - melee_swing * 0.18)
+		fps_gun_root.rotation_degrees = Vector3(-melee_swing * 45.0, melee_swing * 28.0, 0.0)
+	if fps_left_hand:
+		fps_left_hand.position = Vector3(-0.26 - cos(bob_phase * 0.5) * 0.008, -0.24 + sin(bob_phase) * 0.009, -0.40)
 	var base_fov := 78.0 if first_person else 68.0
 	var target_fov := clampf(base_fov + maxf(0.0, h_spd - WALK_SPEED) * 0.75, base_fov, base_fov + 14.0)
 	camera.fov = lerpf(camera.fov, target_fov, delta * 8.0)
@@ -599,6 +707,15 @@ func _fire_emp() -> void:
 			rocket.global_position = spawn_pos
 			rocket.velocity = aim_dir * 32.0
 			get_tree().current_scene.add_child(rocket)
+		WeaponType.MELEE:
+			fire_cooldown = 0.35
+			melee_swing = 1.0
+			SoundFX.play(self, "jump", -6.0)
+			for u in get_tree().get_nodes_in_group("squad_unit"):
+				if is_instance_valid(u) and u.has_method("take_damage"):
+					var to_u: Vector3 = u.global_position - global_position
+					if to_u.length() <= 3.8 and to_u.normalized().dot(aim_dir) > 0.2:
+						u.take_damage(65.0)
 
 
 func _eject_shell_casing(col: Color) -> void:

@@ -67,7 +67,7 @@ intel/
 | `Space` | Jump |
 | `Shift` | Sprint (on foot) / Nitro Boost (in vehicle) |
 | `Left Mouse` | Fire Active Weapon (captures mouse look) |
-| `1 / 2 / 3 / 4` or `Wheel` | Switch Gun: Assault Rifle / Combat Shotgun (7 pellets) / Railgun / Rocket Launcher |
+| `1–5` or `Wheel` | Switch Weapon: Assault Rifle / Combat Shotgun / Railgun / Heavy Launcher / Tactical Blade (Melee) |
 | `Right Mouse` | Toggle Mouse-Look Camera Capture |
 | `Left / Right Arrow` | Orbit 3rd-Person Camera (trackpad-friendly) |
 | `E` | Enter / Exit Eco-Cruiser (when nearby) |
